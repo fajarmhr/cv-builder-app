@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useId } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -22,6 +23,7 @@ type ParsedData = Partial<ResumeData>;
 export function CVUploader({ trigger }: { trigger?: React.ReactNode }) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const fieldsId = useId();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"upload" | "review">("upload");
   const [isUploading, setIsUploading] = useState(false);
@@ -129,30 +131,32 @@ export function CVUploader({ trigger }: { trigger?: React.ReactNode }) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden flex flex-col">
+      <DialogContent className="flex max-h-[85dvh] flex-col overflow-auto rounded-2xl border-[var(--c-border)] bg-[var(--c-surface)] sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{step === "upload" ? "Upload Your CV" : "Review Parsed Data"}</DialogTitle>
+          <DialogTitle className="font-display text-3xl font-normal tracking-[-0.025em]">{step === "upload" ? "Upload a résumé" : "Review your résumé"}</DialogTitle>
+          <DialogDescription>
+            {step === "upload" ? "Import a PDF or DOCX up to 10 MB." : "Check the imported details before opening the editor."}
+          </DialogDescription>
         </DialogHeader>
 
         {step === "upload" && (
           <div
-            className={`border-2 border-dashed rounded-lg p-12 text-center transition-colors ${dragOver ? "border-primary bg-primary/5" : "border-muted-foreground/25"}`}
+            className={`rounded-xl border border-dashed px-4 py-8 text-center transition-colors sm:py-12 ${dragOver ? "border-[var(--c-accent)] bg-[var(--c-accent)]/10" : "border-[var(--c-border)] bg-[var(--c-surface-3)]"}`}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={handleDrop}
           >
             {isUploading ? (
-              <div className="flex flex-col items-center gap-3">
-                <Loader2 className="h-10 w-10 animate-spin text-primary" />
+              <div role="status" className="flex flex-col items-center gap-3">
+                <Loader2 aria-hidden="true" className="size-7 text-[var(--c-accent)] motion-safe:animate-spin" />
                 <p className="text-sm font-medium">Parsing your CV...</p>
               </div>
             ) : (
               <>
-                <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-                <p className="font-medium mb-1">Drag & drop your CV here</p>
-                <p className="text-sm text-muted-foreground mb-4">PDF or DOCX, max 10MB</p>
-                <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
-                  Browse Files
+                <FileText aria-hidden="true" className="mx-auto mb-3 size-8 text-[var(--c-accent)]" />
+                <p className="mb-4 font-medium text-[var(--c-ink)]">Drop your résumé here</p>
+                <Button variant="outline" className="rounded-full bg-[var(--c-surface)]" onClick={() => fileInputRef.current?.click()}>
+                  Choose a file
                 </Button>
                 <input ref={fileInputRef} type="file" accept=".pdf,.docx" className="hidden" onChange={handleInputChange} />
               </>
@@ -161,21 +165,21 @@ export function CVUploader({ trigger }: { trigger?: React.ReactNode }) {
         )}
 
         {step === "review" && parsed && (
-          <div className="flex gap-4 flex-1 overflow-hidden">
+          <div className="grid min-h-0 flex-1 gap-4 overflow-auto md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             {/* Parsed fields */}
-            <ScrollArea className="flex-1">
-              <div className="space-y-4 pr-3">
-                <div className="flex items-center gap-2 text-sm text-green-600">
-                  <Check className="h-4 w-4" />
-                  <span>CV parsed successfully. Review and correct below.</span>
-                </div>
+            <ScrollArea className="min-w-0">
+              <div className="space-y-4 md:pr-3">
+                <p role="status" className="flex items-center gap-2 text-sm text-[var(--c-muted)]">
+                  <Check aria-hidden="true" className="size-4 text-[var(--c-accent)]" />
+                  Résumé imported.
+                </p>
 
-                <fieldset className="space-y-2 border rounded-md p-3">
-                  <legend className="text-xs font-semibold px-1">Personal Info</legend>
-                  {(["name","email","phone","address","linkedin","website"] as (keyof PersonalInfo)[]).map((f) => (
+                <fieldset className="space-y-2.5 rounded-xl border border-[var(--c-border)] p-3">
+                  <legend className="px-1 text-sm font-semibold">Personal information</legend>
+                  {(["name", "email", "phone", "address", "linkedin", "website"] as const).map((f) => (
                     <div key={f}>
-                      <Label className="text-xs capitalize">{f}</Label>
-                      <Input className="h-8 text-sm" value={(info as unknown as Record<string,string>)?.[f] || ""} onChange={(e) => updateParsedField(f, e.target.value)} placeholder={`Could not detect ${f}`} />
+                      <Label htmlFor={`${fieldsId}-${f}`} className="mb-1 text-xs capitalize">{f}</Label>
+                      <Input id={`${fieldsId}-${f}`} className="h-9 text-sm" value={info?.[f] || ""} onChange={(e) => updateParsedField(f, e.target.value)} placeholder={`Could not detect ${f}`} />
                     </div>
                   ))}
                 </fieldset>
@@ -229,9 +233,9 @@ export function CVUploader({ trigger }: { trigger?: React.ReactNode }) {
             </ScrollArea>
 
             {/* Raw text */}
-            <div className="w-[40%] hidden md:block border-l pl-4">
-              <p className="text-xs font-semibold mb-1 text-muted-foreground">Original Text</p>
-              <ScrollArea className="h-[50vh]">
+            <div className="hidden min-w-0 rounded-xl bg-[var(--c-surface-3)] p-4 md:block">
+              <p className="mb-2 text-sm font-semibold text-[var(--c-ink)]">Original text</p>
+              <ScrollArea className="h-[42dvh]">
                 <pre className="text-xs whitespace-pre-wrap text-muted-foreground">{rawText}</pre>
               </ScrollArea>
             </div>
@@ -239,10 +243,10 @@ export function CVUploader({ trigger }: { trigger?: React.ReactNode }) {
         )}
 
         {step === "review" && (
-          <div className="flex justify-end gap-2 pt-3 border-t">
-            <Button variant="outline" onClick={reset}>Back</Button>
-            <Button onClick={handleCreate} disabled={isCreating}>
-              {isCreating ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" />Creating...</> : "Create Resume from Upload"}
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--c-line)] pt-3">
+            <Button variant="outline" onClick={reset} className="rounded-lg">Back</Button>
+            <Button onClick={handleCreate} disabled={isCreating} className="rounded-full bg-[var(--c-primary)] text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)]">
+              {isCreating ? <><Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />Creating…</> : "Create résumé"}
             </Button>
           </div>
         )}

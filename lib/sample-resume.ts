@@ -10,13 +10,7 @@ export const SAMPLE_CONFIG: TemplateConfig = {
   lineSpacing: "normal",
 };
 
-const LOREM =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.";
-
-/**
- * Placeholder résumé shown to logged-out visitors browsing templates.
- * Uses "John Doe" + lorem ipsum so no real data is ever exposed publicly.
- */
+/** Fictional résumé used to show how templates look with a full set of sections. */
 export const SAMPLE_RESUME: ResumeData = {
   id: "preview",
   title: "Preview",
@@ -24,49 +18,49 @@ export const SAMPLE_RESUME: ResumeData = {
   templateConfig: SAMPLE_CONFIG,
   uploadedFile: null,
   personalInfo: {
-    name: "John Doe",
-    email: "john.doe@example.com",
-    phone: "+1 (555) 010-2030",
-    address: "London, United Kingdom",
-    linkedin: "linkedin.com/in/johndoe",
-    website: "johndoe.com",
+    name: "Maya Santoso",
+    title: "Product Designer",
+    email: "maya.santoso@example.com",
+    phone: "",
+    address: "Bandung, Indonesia",
+    linkedin: "",
+    website: "portfolio.example.com",
     photoUrl: "",
   },
   summary:
-    "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Experienced professional with a track record of delivering results across international teams. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+    "Product designer focused on public services and transport. I turn field research into clear digital tools for people navigating unfamiliar systems.",
   workExperience: [
     {
       id: "w1",
-      company: "Acme International",
+      company: "Harbourline Studio",
       positions: [
         {
           id: "w1p1",
-          title: "Senior Specialist",
-          startDate: "2021-03",
+          title: "Senior Product Designer",
+          startDate: "2022-03",
           endDate: "",
           isCurrent: true,
           description: "",
           bullets: [
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit, leading cross-functional delivery.",
-            "Sed do eiusmod tempor incididunt — improved key metric by 40% year over year.",
+            "Redesigned a ferry booking flow after observing how passengers planned transfers at three terminals.",
+            "Built a shared set of accessible form components with engineering and operations teams.",
           ],
         },
       ],
     },
     {
       id: "w2",
-      company: "Globex Ltd.",
+      company: "Sela Civic Lab",
       positions: [
         {
           id: "w2p1",
-          title: "Specialist",
+          title: "Interaction Designer",
           startDate: "2018-06",
-          endDate: "2021-02",
+          endDate: "2022-02",
           isCurrent: false,
           description: "",
           bullets: [
-            "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.",
-            "Duis aute irure dolor in reprehenderit — reduced cycle time by 60%.",
+            "Prototyped a multilingual service directory and tested it with library staff and first-time visitors.",
           ],
         },
       ],
@@ -75,36 +69,32 @@ export const SAMPLE_RESUME: ResumeData = {
   education: [
     {
       id: "e1",
-      institution: "University of Example",
-      degree: "Bachelor of Science",
-      fieldOfStudy: "Business Administration",
+      institution: "Bandung Institute of Technology",
+      degree: "Bachelor of Design",
+      fieldOfStudy: "Visual Communication Design",
       startDate: "2014-09",
       endDate: "2018-05",
       gpa: "3.8",
     },
   ],
   skills: [
-    { id: "s1", name: "Leadership", level: "Expert" },
-    { id: "s2", name: "Project Management", level: "Expert" },
-    { id: "s3", name: "Data Analysis", level: "Advanced" },
-    { id: "s4", name: "Communication", level: "Advanced" },
-    { id: "s5", name: "Strategy", level: "Intermediate" },
-    { id: "s6", name: "Stakeholder Management", level: "Intermediate" },
+    { id: "s1", name: "User research", level: "" },
+    { id: "s2", name: "Interaction design", level: "" },
+    { id: "s3", name: "Accessible prototyping", level: "" },
+    { id: "s4", name: "Design systems", level: "" },
   ],
-  certifications: [
-    { id: "c1", name: "Certified Professional", issuer: "Example Institute", date: "2022-01", credentialId: "" },
-  ],
+  certifications: [],
   languages: [
-    { id: "l1", language: "English", proficiency: "Native" },
-    { id: "l2", language: "French", proficiency: "Professional" },
+    { id: "l1", language: "Indonesian", proficiency: "Native" },
+    { id: "l2", language: "English", proficiency: "Professional" },
   ],
   projects: [
     {
       id: "p1",
-      name: "Lorem Project",
-      description: LOREM,
+      name: "Station access guide",
+      description: "Designed a route guide that shows step-free entrances, lifts, and transfer times before passengers travel.",
       url: "",
-      technologies: ["Excel", "Tableau", "SQL"],
+      technologies: ["Figma", "HTML", "CSS"],
       startDate: "2022-01",
       endDate: "2022-08",
     },
@@ -122,6 +112,6 @@ export const SAMPLE_RESUME: ResumeData = {
     "languages",
   ],
   hiddenSections: [],
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
+  createdAt: "2024-03-12T00:00:00.000Z",
+  updatedAt: "2024-03-12T00:00:00.000Z",
 };

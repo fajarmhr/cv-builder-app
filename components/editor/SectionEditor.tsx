@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   DndContext,
   closestCenter,
@@ -46,6 +46,7 @@ import { AwardsForm } from "./AwardsForm";
 import { ReferencesForm } from "./ReferencesForm";
 import { CustomSectionForm } from "./CustomSectionForm";
 import { ClonedSectionForm } from "./ClonedSectionForm";
+import styles from "./editor-workspace.module.css";
 
 const SECTION_LABELS: Record<string, string> = {
   personalInfo: "Personal Information",
@@ -120,6 +121,7 @@ function SortableSection({
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title);
   const cancelTitleEdit = useRef(false);
+  const fieldsId = useId();
 
   function saveTitle() {
     if (!cancelTitleEdit.current && draftTitle.trim() !== title) onRename(draftTitle.trim());
@@ -145,9 +147,9 @@ function SortableSection({
   const Component = SECTION_COMPONENTS[sectionId];
 
   return (
-    <div ref={setNodeRef} style={style} className="overflow-hidden rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] shadow-sm shadow-[var(--c-primary)]/8">
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
+    <div ref={setNodeRef} style={style} className={styles.sectionCard} data-open={!isCollapsed}>
+      <div className={styles.sectionHeader}>
+        <div className={styles.sectionHeading}>
           {isEditingTitle ? (
             <input
               autoFocus
@@ -168,15 +170,20 @@ function SortableSection({
           ) : (
             <>
               <button
-                className="cursor-grab touch-none text-[var(--c-muted-2)] hover:text-[var(--c-ink-2)] active:cursor-grabbing"
+                type="button"
+                className={styles.dragHandle}
                 {...attributes}
                 {...listeners}
+                aria-label={`Reorder ${title}`}
               >
                 <GripVertical className="h-4 w-4" />
               </button>
               <button
-                className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[var(--c-ink)] transition-colors hover:text-[var(--c-primary)]"
+                type="button"
+                className={styles.sectionToggle}
                 onClick={onToggleCollapse}
+                aria-expanded={!isCollapsed}
+                aria-controls={isCollapsed ? undefined : fieldsId}
               >
                 {isCollapsed ? (
                   <ChevronRight className="h-4 w-4 shrink-0" />
@@ -195,11 +202,10 @@ function SortableSection({
             </>
           )}
         </div>
-        <div className="flex items-center gap-0.5 shrink-0">
+        <div className={styles.sectionActions}>
           {!isEditingTitle && <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-full text-[var(--c-muted-2)] hover:bg-[var(--c-surface-2)] hover:text-[var(--c-primary)]"
             onClick={() => { setDraftTitle(title); setIsEditingTitle(true); }}
             title="Rename section"
             aria-label="Rename section"
@@ -210,9 +216,9 @@ function SortableSection({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-full text-[var(--c-muted-2)] hover:bg-[var(--c-surface-2)] hover:text-[var(--c-primary)]"
               onClick={onDuplicateSection}
               title="Duplicate section as new card"
+              aria-label={`Duplicate ${title}`}
             >
               <Copy className="h-3.5 w-3.5" />
             </Button>
@@ -220,16 +226,16 @@ function SortableSection({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-full text-[var(--c-muted-2)] hover:bg-[var(--c-surface-3)] hover:text-[var(--c-ink-2)]"
             onClick={onToggleVisibility}
             title="Hide section"
+            aria-label={`Hide ${title}`}
           >
             <EyeOff className="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>
       {!isCollapsed && Component && (
-        <div className="border-t border-[var(--c-line)] px-4 pb-4 pt-4">
+        <div id={fieldsId} className={styles.sectionFields}>
           <Component />
         </div>
       )}
@@ -256,6 +262,7 @@ function SortableCustomCard({
 
   const customId = getCustomSectionEntryId(orderKey);
   const cs = resume?.customSections.find((s) => s.id === customId);
+  const fieldsId = useId();
 
   const {
     attributes,
@@ -274,21 +281,27 @@ function SortableCustomCard({
   };
 
   if (!cs) return null;
+  const title = cs.title || "Untitled section";
 
   return (
-    <div ref={setNodeRef} style={style} className="overflow-hidden rounded-2xl border border-dashed border-[var(--c-border)] bg-[var(--c-surface)] shadow-sm shadow-[var(--c-primary)]/8">
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
+    <div ref={setNodeRef} style={style} className={styles.sectionCard} data-open={!isCollapsed}>
+      <div className={styles.sectionHeader}>
+        <div className={styles.sectionHeading}>
           <button
-            className="cursor-grab touch-none text-[var(--c-muted-2)] hover:text-[var(--c-ink-2)] active:cursor-grabbing"
+            type="button"
+            className={styles.dragHandle}
             {...attributes}
             {...listeners}
+            aria-label={`Reorder ${title}`}
           >
             <GripVertical className="h-4 w-4" />
           </button>
           <button
-            className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[var(--c-ink)] transition-colors hover:text-[var(--c-primary)]"
+            type="button"
+            className={styles.sectionToggle}
             onClick={onToggleCollapse}
+            aria-expanded={!isCollapsed}
+            aria-controls={isCollapsed ? undefined : fieldsId}
           >
             {isCollapsed ? (
               <ChevronRight className="h-4 w-4 shrink-0" />
@@ -296,7 +309,7 @@ function SortableCustomCard({
               <ChevronDown className="h-4 w-4 shrink-0" />
             )}
             <span className="truncate">
-              {cs.title || "Untitled Section"}
+              {title}
               {cs.basedOn && cs.items && cs.items.length > 0 && (
                 <span className="ml-1 font-normal text-[var(--c-muted-2)]">
                   ({cs.items.length})
@@ -305,14 +318,14 @@ function SortableCustomCard({
             </span>
           </button>
         </div>
-        <div className="flex items-center gap-0.5 shrink-0">
+        <div className={styles.sectionActions}>
           {cs.basedOn === "projects" && !!cs.items?.length && (
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-full text-[var(--c-muted-2)] hover:bg-[var(--c-surface-2)] hover:text-[var(--c-primary)]"
               onClick={() => duplicateSection("projects", customId)}
               title="Duplicate section as new card"
+              aria-label={`Duplicate ${title}`}
             >
               <Copy className="h-3.5 w-3.5" />
             </Button>
@@ -320,25 +333,26 @@ function SortableCustomCard({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-full text-[var(--c-danger)] hover:bg-[#f7dfd8] hover:text-[var(--c-danger)]"
+            className={styles.deleteButton}
             onClick={() => removeCustomCard(customId)}
             title="Delete this section"
+            aria-label={`Delete ${title}`}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-full text-[var(--c-muted-2)] hover:bg-[var(--c-surface-3)] hover:text-[var(--c-ink-2)]"
             onClick={onToggleVisibility}
             title="Hide section"
+            aria-label={`Hide ${title}`}
           >
             <EyeOff className="h-3.5 w-3.5" />
           </Button>
         </div>
       </div>
       {!isCollapsed && (
-        <div className="border-t border-[var(--c-line)] px-4 pb-4 pt-4">
+        <div id={fieldsId} className={styles.sectionFields}>
           {cs.basedOn ? (
             <ClonedSectionForm clonedId={customId} basedOn={cs.basedOn} />
           ) : (
@@ -357,9 +371,7 @@ function SortableCustomCard({
 export function SectionEditor() {
   const { resume, toggleSectionVisibility, updateSectionOrder, duplicateSection, updateTemplateConfig } =
     useResumeStore();
-  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(
-    new Set()
-  );
+  const [expandedSections, setExpandedSections] = useState(() => new Set(["personalInfo"]));
   const [showAddMenu, setShowAddMenu] = useState(false);
 
   const sensors = useSensors(
@@ -377,7 +389,7 @@ export function SectionEditor() {
   const hiddenSections = resume.hiddenSections || [];
 
   function toggleCollapse(sectionId: string) {
-    setCollapsedSections((prev) => {
+    setExpandedSections((prev) => {
       const next = new Set(prev);
       if (next.has(sectionId)) next.delete(sectionId);
       else next.add(sectionId);
@@ -422,7 +434,16 @@ export function SectionEditor() {
   }
 
   return (
-    <div className="space-y-4">
+    <section className="space-y-2" aria-label="Résumé sections">
+      <header className={styles.panelHeading}>
+        <h2>Résumé sections</h2>
+        <p>{visibleSections.length} visible</p>
+      </header>
+      {visibleSections.length === 0 && (
+        <p className="rounded-lg bg-[var(--c-surface-3)] p-3 text-sm text-[var(--c-muted)]">
+          All sections are hidden. Restore a section to show it on your résumé.
+        </p>
+      )}
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -437,7 +458,7 @@ export function SectionEditor() {
               <SortableCustomCard
                 key={sectionId}
                 orderKey={sectionId}
-                isCollapsed={collapsedSections.has(sectionId)}
+                isCollapsed={!expandedSections.has(sectionId)}
                 onToggleCollapse={() => toggleCollapse(sectionId)}
                 onToggleVisibility={() => toggleSectionVisibility(sectionId)}
               />
@@ -453,7 +474,7 @@ export function SectionEditor() {
                   else delete sectionTitles[key];
                   updateTemplateConfig({ sectionTitles });
                 }}
-                isCollapsed={collapsedSections.has(sectionId)}
+                isCollapsed={!expandedSections.has(sectionId)}
                 onToggleCollapse={() => toggleCollapse(sectionId)}
                 onToggleVisibility={() => toggleSectionVisibility(sectionId)}
                 onDuplicateSection={() =>
@@ -471,25 +492,26 @@ export function SectionEditor() {
 
       {/* Hidden sections */}
       {hiddenSectionsList.length > 0 && (
-        <div className="pt-2">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-[var(--c-muted-2)]">
-            Hidden Sections
+        <div className="pt-3">
+          <p className="mb-2 text-sm font-semibold text-[var(--c-ink-2)]">
+            Hidden sections
           </p>
           <div className="space-y-1">
             {hiddenSectionsList.map((sectionId) => (
               <div
                 key={sectionId}
-                className="flex items-center justify-between rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface-3)] px-4 py-2 opacity-70"
+                className="flex items-center justify-between gap-2 rounded-lg bg-[var(--c-surface-3)] py-1 pr-1 pl-3"
               >
-                <span className="text-sm">
+                <span className="min-w-0 truncate text-sm text-[var(--c-muted)]">
                   {getSectionLabel(sectionId)}
                 </span>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 rounded-full hover:bg-[var(--c-surface)]"
+                  className={styles.iconButton}
                   onClick={() => toggleSectionVisibility(sectionId)}
                   title="Show section"
+                  aria-label={`Show ${getSectionLabel(sectionId)}`}
                 >
                   <Eye className="h-3.5 w-3.5" />
                 </Button>
@@ -505,11 +527,12 @@ export function SectionEditor() {
           <Button
             variant="outline"
             size="sm"
-            className="w-full rounded-full border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-ink-2)] shadow-sm hover:bg-[var(--c-surface-2)] hover:text-[var(--c-primary)]"
+            className="h-10 w-full rounded-lg border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-ink-2)] hover:bg-[var(--c-surface-2)]"
             onClick={() => setShowAddMenu(!showAddMenu)}
+            aria-expanded={showAddMenu}
           >
             <Plus className="h-4 w-4 mr-1.5" />
-            Add Section
+            Add section
           </Button>
           {showAddMenu && (
             <div className="absolute bottom-full left-0 right-0 z-10 mb-2 rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] py-1 shadow-xl shadow-[var(--c-primary)]/10">
@@ -526,6 +549,6 @@ export function SectionEditor() {
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

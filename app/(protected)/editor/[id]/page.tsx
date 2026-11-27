@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { useAutoSave } from "@/lib/hooks/useAutoSave";
@@ -9,7 +10,14 @@ import { SectionEditor } from "@/components/editor/SectionEditor";
 import { CVPreview } from "@/components/preview/CVPreview";
 import { Button } from "@/components/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   ArrowLeft,
+  ChevronDown,
   Save,
   Undo2,
   Redo2,
@@ -17,12 +25,14 @@ import {
   Loader2,
   AlertCircle,
   FileDown,
+  Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
 import { TemplateSelector } from "@/components/editor/TemplateSelector";
 import { TemplateCustomizer } from "@/components/editor/TemplateCustomizer";
 import { CVPhotoControl } from "@/components/editor/CVPhotoControl";
 import { ShareDialog } from "@/components/editor/ShareDialog";
+import styles from "@/components/editor/editor-workspace.module.css";
 
 export default function EditorPage() {
   const params = useParams();
@@ -33,7 +43,6 @@ export default function EditorPage() {
     resume,
     isDirty,
     isSaving,
-    lastSaved,
     canUndo,
     canRedo,
     loadResume,
@@ -49,6 +58,8 @@ export default function EditorPage() {
   const [editTitleValue, setEditTitleValue] = useState("");
   const [isExporting, setIsExporting] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const renameButton = useRef<HTMLButtonElement>(null);
+  const titleInput = useRef<HTMLInputElement>(null);
 
   // Auto-save
   useAutoSave();
@@ -71,17 +82,15 @@ export default function EditorPage() {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       const isCmd = e.metaKey || e.ctrlKey;
-      if (isCmd && e.key === "s") {
+      const key = e.key.toLowerCase();
+      if (isCmd && key === "s") {
         e.preventDefault();
         save().catch(() => toast.error("Failed to save"));
       }
-      if (isCmd && e.key === "z" && !e.shiftKey) {
+      if (isCmd && key === "z" && e.target !== titleInput.current) {
         e.preventDefault();
-        undo();
-      }
-      if (isCmd && e.key === "z" && e.shiftKey) {
-        e.preventDefault();
-        redo();
+        if (e.shiftKey) redo();
+        else undo();
       }
     },
     [save, undo, redo]
@@ -116,7 +125,7 @@ export default function EditorPage() {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast.success("DOCX exported successfully!");
+      toast.success("DOCX exported");
     } catch {
       toast.error("Failed to export DOCX");
     } finally {
@@ -148,7 +157,7 @@ export default function EditorPage() {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      toast.success("PDF exported successfully!");
+      toast.success("PDF exported");
     } catch (error) {
       console.error("PDF export failed:", error);
       toast.error("Failed to export PDF");
@@ -171,159 +180,131 @@ export default function EditorPage() {
     setIsEditingTitle(false);
   }
 
-  // Save status text
-  function getSaveStatus() {
-    if (isSaving)
-      return (
-        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Loader2 className="h-3 w-3 animate-spin" />
-          Saving...
-        </span>
-      );
-    if (isDirty)
-      return (
-        <span className="flex items-center gap-1 text-xs text-orange-500">
-          <AlertCircle className="h-3 w-3" />
-          Unsaved changes
-        </span>
-      );
-    if (lastSaved)
-      return (
-        <span className="flex items-center gap-1 text-xs text-green-600">
-          <Check className="h-3 w-3" />
-          Saved
-        </span>
-      );
-    return null;
-  }
-
   if (isLoading) {
     return (
-      <div className="dashboard-shell flex h-[calc(100vh-4rem)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--c-accent)]" />
+      <div className={`dashboard-shell ${styles.workspace}`} aria-busy="true">
+        <span className="sr-only" role="status">Loading résumé</span>
+        <div className={styles.header}>
+          <div className={styles.headerInner} aria-hidden="true">
+            <div className={`animate-pulse ${styles.loadingLine}`} />
+            <div className={`animate-pulse ${styles.loadingTitle}`} />
+          </div>
+        </div>
+        <div className={styles.loadingGrid} aria-hidden="true">
+          <div className={`animate-pulse ${styles.loadingPanel}`} />
+          <div className={`animate-pulse ${styles.loadingPaper}`} />
+        </div>
       </div>
     );
   }
 
   if (error || !resume) {
     return (
-      <div className="dashboard-shell flex h-[calc(100vh-4rem)] flex-col items-center justify-center gap-4">
-        <p className="text-[var(--c-muted)]">{error || "Resume not found"}</p>
-        <Button className="rounded-full bg-[var(--c-primary)] text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)]" onClick={() => router.push("/dashboard")}>
-          Back to Dashboard
+      <div className={`dashboard-shell ${styles.workspace} ${styles.emptyState}`}>
+        <h1>{error || "Résumé not found"}</h1>
+        <Button asChild className={styles.primaryButton}>
+          <Link href="/dashboard"><ArrowLeft aria-hidden="true" /> Back to dashboard</Link>
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="dashboard-shell flex h-[calc(100vh-4rem)] flex-col">
-      {/* Top bar */}
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--c-border)] bg-[var(--c-surface)]/90 px-4 py-3 shadow-sm backdrop-blur">
-        <div className="flex items-center gap-2 min-w-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 shrink-0 rounded-full text-[var(--c-muted)] hover:bg-[var(--c-surface-2)] hover:text-[var(--c-primary)]"
-            onClick={async () => {
-              if (isDirty) {
-                try { await save(); } catch { /* best effort */ }
+    <div className={`dashboard-shell ${styles.workspace}`}>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <Link
+            href="/dashboard"
+            className={styles.backLink}
+            onNavigate={async (event) => {
+              if (!isDirty) return;
+              event.preventDefault();
+              try {
+                await save();
+              } catch {
+                toast.error("Couldn't save changes before leaving");
               }
               router.push("/dashboard");
             }}
           >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-
-          {isEditingTitle ? (
-            <input
-              className="min-w-0 border-b border-[var(--c-ring)] bg-transparent font-semibold text-[var(--c-ink)] outline-none"
-              value={editTitleValue}
-              onChange={(e) => setEditTitleValue(e.target.value)}
-              onBlur={saveTitleEdit}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") saveTitleEdit();
-                if (e.key === "Escape") setIsEditingTitle(false);
-              }}
-              autoFocus
-            />
-          ) : (
-            <h1
-              className="cursor-pointer truncate font-semibold text-[var(--c-ink)] transition-colors hover:text-[var(--c-primary)]"
-              onDoubleClick={startEditTitle}
-              title="Double-click to rename"
-            >
-              {resume.title}
-            </h1>
-          )}
-
-          {getSaveStatus()}
+            <ArrowLeft aria-hidden="true" /> My résumés
+          </Link>
+          <div className={styles.headerRow}>
+            <div className={styles.documentHeading}>
+              <div className={styles.titleRow}>
+                <h1 className={isEditingTitle ? "sr-only" : styles.title}>{resume.title}</h1>
+                {isEditingTitle ? (
+                  <input
+                    ref={titleInput}
+                    aria-label="Résumé title"
+                    className={styles.titleInput}
+                    value={editTitleValue}
+                    onChange={(event) => setEditTitleValue(event.target.value)}
+                    onBlur={saveTitleEdit}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") saveTitleEdit();
+                      else if (event.key === "Escape") setIsEditingTitle(false);
+                      else return;
+                      event.preventDefault();
+                      requestAnimationFrame(() => renameButton.current?.focus());
+                    }}
+                    autoFocus
+                  />
+                ) : (
+                  <Button type="button" ref={renameButton} variant="ghost" size="icon" className={styles.iconButton} onClick={startEditTitle} aria-label="Rename résumé" title="Rename résumé">
+                    <Pencil aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
+              <span className={styles.saveStatus} data-dirty={isDirty && !isSaving} role="status">
+                {isSaving ? <Loader2 className="motion-safe:animate-spin" aria-hidden="true" /> : isDirty ? <AlertCircle aria-hidden="true" /> : <Check aria-hidden="true" />}
+                {isSaving ? "Saving…" : isDirty ? "Unsaved changes" : "All changes saved"}
+              </span>
+            </div>
+            <div className={styles.actions} role="group" aria-label="Résumé actions">
+              <Button
+                variant="outline"
+                className={styles.actionButton}
+                onClick={() => save().catch(() => toast.error("Failed to save"))}
+                disabled={isSaving || !isDirty}
+                title="Save (Ctrl+S)"
+              >
+                <Save aria-hidden="true" /> Save
+              </Button>
+              <ShareDialog resumeId={resume.id} />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className={styles.primaryButton} disabled={isExporting || isExportingPdf}>
+                    <FileDown aria-hidden="true" />
+                    {isExporting || isExportingPdf ? "Exporting…" : "Export"}
+                    <ChevronDown aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-40 rounded-xl">
+                  <DropdownMenuItem onSelect={handleExportPdf}>Download PDF</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={handleExportDocx}>Download DOCX</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+          <div className={styles.toolbar}>
+            <div className={styles.designTools} role="group" aria-label="Document design">
+              <TemplateSelector />
+              <TemplateCustomizer />
+              <CVPhotoControl />
+            </div>
+            <div className={styles.historyTools} role="group" aria-label="Edit history">
+              <Button variant="ghost" size="icon" className={styles.iconButton} onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
+                <Undo2 aria-hidden="true" />
+              </Button>
+              <Button variant="ghost" size="icon" className={styles.iconButton} onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+                <Redo2 aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
         </div>
-
-        <div className="flex items-center gap-1 shrink-0">
-          <TemplateSelector />
-          <TemplateCustomizer />
-          <CVPhotoControl />
-          <div className="mx-1 h-5 w-px bg-[var(--c-border)]" />
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 rounded-full text-[var(--c-muted)] hover:bg-[var(--c-surface-3)] hover:text-[var(--c-ink)]"
-            onClick={undo}
-            disabled={!canUndo}
-            title="Undo (Ctrl+Z)"
-          >
-            <Undo2 className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 rounded-full text-[var(--c-muted)] hover:bg-[var(--c-surface-3)] hover:text-[var(--c-ink)]"
-            onClick={redo}
-            disabled={!canRedo}
-            title="Redo (Ctrl+Shift+Z)"
-          >
-            <Redo2 className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-full border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-ink-2)] shadow-sm hover:bg-[var(--c-surface-3)]"
-            onClick={() => save().catch(() => toast.error("Failed to save"))}
-            disabled={isSaving || !isDirty}
-          >
-            <Save className="h-4 w-4 mr-1.5" />
-            Save
-          </Button>
-          <ShareDialog resumeId={resume.id} />
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-full border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-ink-2)] shadow-sm hover:bg-[var(--c-surface-3)]"
-            onClick={handleExportDocx}
-            disabled={isExporting}
-          >
-            <FileDown className="h-4 w-4 mr-1.5" />
-            {isExporting ? "..." : "DOCX"}
-          </Button>
-          <Button
-            variant="default"
-            size="sm"
-            className="rounded-full bg-[var(--c-primary)] text-[var(--c-on-primary)] shadow-sm hover:bg-[var(--c-primary-hover)]"
-            onClick={handleExportPdf}
-            disabled={isExportingPdf}
-          >
-            <FileDown className="h-4 w-4 mr-1.5" />
-            {isExportingPdf ? "..." : "PDF"}
-          </Button>
-        </div>
-      </div>
-
-      {/* Editor layout */}
-      <EditorLayout
-        formPanel={<SectionEditor />}
-        previewPanel={<CVPreview />}
-      />
+      </header>
+      <EditorLayout formPanel={<SectionEditor />} previewPanel={<CVPreview />} />
     </div>
   );
 }

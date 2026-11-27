@@ -3,9 +3,9 @@
 import { ResumeCard } from "./ResumeCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { FilePlus, Plus, SearchX } from "lucide-react";
+import { FileText, SearchX } from "lucide-react";
 
-interface ResumeListItem {
+export interface ResumeListItem {
   id: string;
   title: string;
   templateId: string;
@@ -19,86 +19,81 @@ interface ResumeGridProps {
   resumes: ResumeListItem[];
   isLoading: boolean;
   searchQuery: string;
+  onClearSearch: () => void;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
   onTitleChange: (id: string, newTitle: string) => void;
-  onCreateNew: () => void;
+  onPublicationChange: (id: string, isPublished: boolean) => void;
 }
 
 export function ResumeGrid({
   resumes,
   isLoading,
   searchQuery,
+  onClearSearch,
   onDuplicate,
   onDelete,
   onTitleChange,
-  onCreateNew,
+  onPublicationChange,
 }: ResumeGridProps) {
   if (isLoading) {
     return (
-      <div className="border-t border-[var(--c-border)]">
-        {Array.from({ length: 4 }).map((_, i) => (
+      <div role="status" className="divide-y divide-[var(--c-line)] rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)]">
+        <span className="sr-only">Loading résumés</span>
+        {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="flex items-center gap-4 border-b border-[var(--c-line)] py-6"
+            aria-hidden="true"
+            className="flex items-center gap-4 px-4 py-5 sm:px-6"
           >
+            <Skeleton className="h-12 w-9 rounded-md bg-[var(--c-surface-3)] motion-reduce:animate-none" />
             <div className="flex-1 space-y-2.5">
-              <Skeleton className="h-4 w-1/3 bg-[var(--c-surface-3)]" />
-              <Skeleton className="h-3 w-1/4 bg-[var(--c-surface-3)]" />
+              <Skeleton className="h-4 w-1/2 max-w-48 bg-[var(--c-surface-3)] motion-reduce:animate-none" />
+              <Skeleton className="h-3 w-2/3 max-w-60 bg-[var(--c-surface-3)] motion-reduce:animate-none" />
             </div>
-            <Skeleton className="h-9 w-20 rounded-full bg-[var(--c-surface-3)]" />
+            <Skeleton className="hidden h-8 w-20 rounded-full bg-[var(--c-surface-3)] motion-reduce:animate-none sm:block" />
           </div>
         ))}
       </div>
     );
   }
 
-  const filtered = resumes.filter((r) =>
-    r.title.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const query = searchQuery.trim().toLowerCase();
+  const filtered = resumes.filter((r) => r.title.toLowerCase().includes(query));
 
   if (resumes.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[var(--c-border)] bg-[var(--c-surface)]/70 px-6 py-16 text-center">
-        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--c-surface-3)] text-[var(--c-accent)]">
-          <FilePlus className="h-6 w-6" />
+      <div className="flex flex-col items-start gap-5 rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] px-5 py-8 sm:flex-row sm:items-center sm:gap-6 sm:p-9">
+        <div aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-xl bg-[var(--c-accent)]/10 text-[var(--c-accent)]">
+          <FileText className="size-6" strokeWidth={1.5} />
         </div>
-        <h3
-          className="text-2xl text-[var(--c-ink)]"
-          style={{ fontFamily: "var(--font-display)", fontWeight: 400 }}
-        >
-          No résumés yet
-        </h3>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[var(--c-muted)]">
-          Start from a blank résumé or upload an existing CV to convert it into
-          an editable profile.
-        </p>
-        <Button
-          onClick={onCreateNew}
-          className="mt-6 rounded-full bg-[var(--c-primary)] px-5 text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)]"
-        >
-          <Plus className="h-4 w-4" />
-          Create new résumé
-        </Button>
+        <div>
+          <h3 className="font-display text-2xl tracking-[-0.025em] text-[var(--c-ink)]">No résumés yet</h3>
+          <p className="mt-1 max-w-[55ch] text-sm leading-6 text-[var(--c-muted)]">
+            Start with a blank résumé or import an existing PDF or DOCX.
+          </p>
+        </div>
       </div>
     );
   }
 
   if (filtered.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-[var(--c-border)] bg-[var(--c-surface)]/70 px-6 py-14 text-center text-[var(--c-muted)]">
-        <SearchX className="mx-auto mb-4 h-9 w-9 text-[var(--c-muted-2)]" />
-        <p>No résumés matching &quot;{searchQuery}&quot;</p>
+      <div className="flex items-start gap-3 rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] px-5 py-7 text-[var(--c-muted)] sm:px-7">
+        <SearchX aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[var(--c-accent)]" />
+        <div className="min-w-0">
+          <p role="status" className="wrap-anywhere text-sm">No résumés match &quot;{searchQuery.trim()}&quot;.</p>
+          <Button variant="link" onClick={onClearSearch} className="mt-1 h-auto p-0 text-[var(--c-accent)]">Clear search</Button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="border-t border-[var(--c-border)]">
-      {filtered.map((resume, i) => (
+    <ul className="divide-y divide-[var(--c-line)] rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)]">
+      {filtered.map((resume) => (
         <ResumeCard
           key={resume.id}
-          index={i}
           id={resume.id}
           title={resume.title}
           templateId={resume.templateId}
@@ -108,8 +103,9 @@ export function ResumeGrid({
           onDuplicate={onDuplicate}
           onDelete={onDelete}
           onTitleChange={onTitleChange}
+          onPublicationChange={onPublicationChange}
         />
       ))}
-    </div>
+    </ul>
   );
 }

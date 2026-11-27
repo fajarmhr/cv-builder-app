@@ -1,0 +1,38 @@
+.screen { min-block-size: 100dvh; }
+
+.topbar { background: color-mix(in srgb, var(--c-surface) 88%, transparent); border-block-end: 1px solid var(--c-line); }
+
+.topbarInner,
+.main { inline-size: min(100% - 2rem, 74rem); margin-inline: auto; }
+
+.topbarInner { display: flex; align-items: center; justify-content: space-between; min-block-size: 4rem; }
+
+.main { padding-block: clamp(1.25rem, 4vw, 3rem) 3rem; }
+
+.header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; padding-block-end: 1.25rem; }
+.heading { min-inline-size: 0; }
+.heading h1 { font-size: clamp(2rem, 1.6rem + 2vw, 3.5rem); line-height: 1.04; overflow-wrap: anywhere; text-wrap: balance; }
+.heading a + h1 { margin-block-start: 0.4rem; }
+.heading p { margin-block-start: 0.4rem; color: var(--c-muted); overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+.stage { min-inline-size: 0; border: 1px solid var(--c-border); border-radius: 0.875rem; box-shadow: var(--app-panel-shadow); background: var(--c-surface); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; min-block-size: 3.25rem; padding: 0.375rem 0.875rem; border-block-end: 1px solid var(--c-border); }
+.paperSize { color: var(--c-muted); font-size: 0.8125rem; font-weight: 600; }
+.zoom { display: flex; align-items: center; gap: 0.125rem; }
+.zoom output { min-inline-size: 2.75rem; text-align: center; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.zoom [aria-pressed="true"] { background: var(--c-surface-3); }
+
+.viewport {
+  overflow: auto;
+  padding: clamp(0.5rem, 2vw, 1.5rem);
+  border-radius: 0 0 0.875rem 0.875rem;
+  background-color: var(--c-surface-2);
+  background-image: radial-gradient(var(--c-line) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.viewport:focus-visible { outline: 2px solid var(--c-ring); outline-offset: 3px; }
+.rail { display: flex; justify-content: center; inline-size: max-content; min-inline-size: 100%; }
+.paper { inline-size: 794px; min-block-size: 1123px; background: #fff; color: #1b2230; color-scheme: light; box-shadow: 0 16px 35px -15px rgb(18 28 46 / 35%); }
+.loading { block-size: 1123px; background: #f3f5f8; }

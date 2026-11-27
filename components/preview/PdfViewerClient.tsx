@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Download } from "lucide-react";
-import type { PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { Download, FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { PDFDocumentProxy } from "pdfjs-dist";
 
 // Renders a published résumé's PDF inline with PDF.js (drawn to <canvas>), so it
 // always displays in the browser — desktop or mobile — instead of triggering a
@@ -51,7 +52,9 @@ export function PdfViewerClient({ token }: { token: string }) {
 
     (async () => {
       try {
-        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+        // Load the prebuilt browser module directly so Webpack does not wrap its exports a second time.
+        const moduleUrl = new URL("../../node_modules/pdfjs-dist/legacy/build/pdf.min.mjs", import.meta.url);
+        const pdfjs: typeof import("pdfjs-dist") = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ moduleUrl.href);
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
         const res = await fetch(pdfUrl);
@@ -91,42 +94,40 @@ export function PdfViewerClient({ token }: { token: string }) {
   }, [pdfUrl]);
 
   return (
-    <div
-      className="relative min-h-screen w-full bg-[#e7eaef]"
-      style={{ fontFamily: "'Hanken Grotesk', system-ui, sans-serif" }}
-    >
-      {status === "ready" && (
-        <a
-          href={`${pdfUrl}?download=1`}
-          className="fixed right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-[rgba(27,34,48,0.12)] bg-[#edeff2]/90 px-3 py-1.5 text-[12px] font-medium text-[#1b2230] shadow-sm backdrop-blur transition hover:bg-white"
-        >
-          <Download className="h-3.5 w-3.5" />
-          Download
-        </a>
-      )}
+    <main id="app-main" tabIndex={-1} className="dashboard-shell min-h-dvh w-full">
+      <header className="sticky top-0 z-20 border-b border-[var(--c-border)] bg-[var(--c-surface)]/95">
+        <div className="mx-auto flex min-h-14 max-w-[56rem] items-center justify-between gap-2 px-3 sm:px-5">
+          <h1 className="inline-flex items-center gap-2 text-lg text-[var(--c-ink)]">
+            <FileText size={17} className="text-[var(--c-accent)]" aria-hidden="true" /> Résumé PDF
+          </h1>
+          {status === "ready" && (
+            <Button asChild variant="outline" size="sm" className="bg-[var(--c-surface)]">
+              <a href={`${pdfUrl}?download=1`}><Download aria-hidden="true" /> Download PDF</a>
+            </Button>
+          )}
+        </div>
+      </header>
 
-      <div
-        ref={containerRef}
-        className="mx-auto w-full max-w-[900px] px-3 py-4 sm:px-5 sm:py-6"
-      />
+      <div className="mx-auto w-full max-w-[56rem] px-3 sm:px-5">
+        <div ref={containerRef} className={status === "ready" ? "py-4" : undefined} />
+      </div>
 
       {status === "loading" && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="flex items-center gap-2 text-[13px] text-[#8990a0]">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Loading résumé…
+        <div className="mx-auto max-w-[56rem] px-3 py-4 sm:px-5" role="status">
+          <span className="sr-only">Loading résumé PDF</span>
+          <div className="aspect-[210/297] border border-[var(--c-border)] bg-[var(--c-surface)] p-8 motion-safe:animate-pulse" aria-hidden="true">
+            <div className="mb-8 h-6 w-1/3 rounded bg-[var(--c-surface-2)]" />
+            <div className="h-3 w-3/4 rounded bg-[var(--c-surface-2)]" />
           </div>
         </div>
       )}
 
       {status === "error" && (
-        <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
-          <p className="max-w-[280px] text-[13px] leading-relaxed text-[#8990a0]">
-            This résumé isn’t available — it may be unpublished or the link is
-            invalid.
-          </p>
+        <div className="mx-auto max-w-sm px-6 py-14" role="status">
+          <h2 className="text-2xl text-[var(--c-ink)]">Résumé unavailable</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--c-muted)]">This résumé may be unpublished, or the link may be invalid.</p>
         </div>
       )}
-    </div>
+    </main>
   );
 }

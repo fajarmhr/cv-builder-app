@@ -8,6 +8,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -17,7 +18,7 @@ interface ShareState {
   shareToken: string | null;
 }
 
-export function ShareDialog({ resumeId }: { resumeId: string }) {
+export function ShareDialog({ resumeId, onPublicationChange }: { resumeId: string; onPublicationChange?: (isPublished: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [state, setState] = useState<ShareState | null>(null);
@@ -28,7 +29,8 @@ export function ShareDialog({ resumeId }: { resumeId: string }) {
     try {
       const res = await fetch(`/api/resumes/${resumeId}/share`);
       if (!res.ok) throw new Error("Failed to load share settings");
-      setState(await res.json());
+      const next = await res.json() as ShareState;
+      setState(next);
     } catch {
       toast.error("Failed to load share settings");
     } finally {
@@ -48,7 +50,9 @@ export function ShareDialog({ resumeId }: { resumeId: string }) {
         method: enable ? "POST" : "DELETE",
       });
       if (!res.ok) throw new Error("Failed to update sharing");
-      setState(await res.json());
+      const next = await res.json() as ShareState;
+      setState(next);
+      onPublicationChange?.(next.isPublished);
       toast.success(enable ? "Sharing enabled" : "Sharing disabled");
     } catch {
       toast.error("Failed to update sharing");
@@ -89,7 +93,7 @@ export function ShareDialog({ resumeId }: { resumeId: string }) {
         className="flex max-h-[85vh] resize-x flex-col gap-0 overflow-auto p-0"
         style={{
           width: "28rem",
-          minWidth: "19rem",
+            minWidth: "min(19rem, calc(100vw - 2rem))",
           maxWidth: "min(42rem, calc(100vw - 2rem))",
         }}
       >
@@ -100,6 +104,9 @@ export function ShareDialog({ resumeId }: { resumeId: string }) {
             <DialogTitle style={{ fontFamily: "var(--font-display)", fontWeight: 400 }}>
               Public link &amp; token
             </DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed text-[var(--c-muted)]">
+              Anyone with the link or token can view this résumé without an account.
+            </DialogDescription>
           </div>
           <DialogClose className="-mr-1.5 -mt-1 shrink-0 rounded-full p-1.5 text-[var(--c-muted)] transition-colors hover:bg-[var(--c-surface-3)] hover:text-[var(--c-ink)] focus:outline-none">
             <X className="h-4 w-4" />
@@ -115,11 +122,6 @@ export function ShareDialog({ resumeId }: { resumeId: string }) {
             </div>
           ) : (
             <div className="space-y-5">
-              <p className="text-sm leading-relaxed text-[var(--c-muted)]">
-                Anyone with the link or token can view this résumé read-only — no
-                login needed. Everything else stays private.
-              </p>
-
               {/* ── Published toggle ── */}
               <div className="flex items-center justify-between rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] px-4 py-3.5">
                 <div className="space-y-0.5">

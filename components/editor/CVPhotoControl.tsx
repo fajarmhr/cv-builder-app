@@ -57,13 +57,14 @@ export function CVPhotoControl() {
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
         title="Upload photo for CV template"
+        aria-label="Upload résumé photo"
       >
         {isUploading ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
           <Camera className="h-4 w-4" />
         )}
-        CV Photo
+        Photo
       </Button>
       {photoUrl && (
         <Button
@@ -72,6 +73,7 @@ export function CVPhotoControl() {
           className="rounded-full text-[var(--c-muted)] hover:bg-[#f7dfd8] hover:text-[var(--c-danger)]"
           onClick={() => updatePersonalInfo("photoUrl", "")}
           title="Remove CV photo"
+          aria-label="Remove résumé photo"
         >
           <X className="h-4 w-4" />
         </Button>

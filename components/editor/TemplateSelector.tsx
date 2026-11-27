@@ -42,16 +42,16 @@ export function TemplateSelector() {
   }
 
   return (
-      <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-1.5 rounded-full border-[var(--c-border)] bg-[var(--c-surface)] text-[var(--c-ink-2)] shadow-sm hover:bg-[var(--c-surface-2)] hover:text-[var(--c-primary)]">
-          <LayoutTemplate className="h-4 w-4" />
-          <span className="hidden sm:inline">Template</span>
+        <Button variant="outline" size="sm">
+          <LayoutTemplate aria-hidden="true" />
+          Template
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col rounded-3xl border-[var(--c-border)] bg-[var(--c-surface)]">
+      <DialogContent aria-describedby={undefined} className="flex max-h-[90dvh] max-w-4xl flex-col rounded-2xl border-[var(--c-border)] bg-[var(--c-surface)]">
         <DialogHeader>
-          <DialogTitle>Choose Template</DialogTitle>
+          <DialogTitle>Choose a template</DialogTitle>
         </DialogHeader>
 
         {/* Category tabs */}
