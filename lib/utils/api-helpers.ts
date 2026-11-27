@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { Resume } from "@/generated/prisma/client";
+import { getStoredPhotoUrl } from "@/lib/storage";
 import type {
   ResumeData,
   PersonalInfo,
@@ -21,12 +22,17 @@ export function apiError(message: string, status: number) {
 }
 
 export function parseResumeFromDb(dbResume: Resume): ResumeData {
+  const personalInfo = parseJsonField<PersonalInfo>(dbResume.personalInfo);
+
   return {
     id: dbResume.id,
     title: dbResume.title,
     templateId: dbResume.templateId,
     templateConfig: parseJsonField<TemplateConfig>(dbResume.templateConfig),
-    personalInfo: parseJsonField<PersonalInfo>(dbResume.personalInfo),
+    personalInfo: personalInfo && {
+      ...personalInfo,
+      photoUrl: getStoredPhotoUrl(personalInfo.photoUrl, dbResume.userId)?.href ?? "",
+    },
     summary: dbResume.summary,
     workExperience: normalizeWorkExperience(parseJsonField(dbResume.workExperience)),
     education: parseJsonField<Education[]>(dbResume.education) || [],

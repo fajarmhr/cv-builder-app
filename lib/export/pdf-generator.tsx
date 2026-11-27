@@ -13,7 +13,7 @@ import {
   Rect,
   renderToBuffer,
 } from "@react-pdf/renderer";
-import type { ResumeData, TemplateConfig, CustomSection, SectionId } from "@/types/resume";
+import type { PublicResumeData, TemplateConfig, CustomSection, SectionId } from "@/types/resume";
 import { availabilityLabel, formatGpa } from "@/types/resume";
 import {
   formatDate,
@@ -481,7 +481,7 @@ function range(variant: Variant, start?: string, end?: string, isCurrent?: boole
 }
 
 function renderWorkItems(
-  items: ResumeData["workExperience"],
+  items: PublicResumeData["workExperience"],
   config: TemplateConfig,
   styles: Styles,
   variant: Variant
@@ -545,7 +545,7 @@ function renderWorkItems(
 }
 
 function renderEducationItems(
-  items: ResumeData["education"],
+  items: PublicResumeData["education"],
   styles: Styles,
   variant: Variant
 ) {
@@ -586,11 +586,11 @@ function renderEducationItems(
 }
 
 function renderSkillItems(
-  items: ResumeData["skills"],
+  items: PublicResumeData["skills"],
   config: TemplateConfig,
   styles: Styles
 ) {
-  const fmt = (s: ResumeData["skills"][number]) =>
+  const fmt = (s: PublicResumeData["skills"][number]) =>
     `${s.name}${s.level && s.levelEnabled !== false ? ` (${s.level})` : ""}`;
   const groups = groupSkills(items);
   const grouped = groups.length > 1 || (groups.length === 1 && !!groups[0].category);
@@ -618,7 +618,7 @@ function renderSkillItems(
 }
 
 function renderProjectItems(
-  items: ResumeData["projects"],
+  items: PublicResumeData["projects"],
   config: TemplateConfig,
   styles: Styles,
   variant: Variant
@@ -659,7 +659,7 @@ function Header({
   variant,
   styles,
 }: {
-  info: ResumeData["personalInfo"];
+  info: PublicResumeData["personalInfo"];
   variant: Variant;
   styles: Styles;
 }) {
@@ -739,7 +739,7 @@ function ResumePdfDocument({
   config,
   variant,
 }: {
-  resume: ResumeData;
+  resume: PublicResumeData;
   config: TemplateConfig;
   variant: Variant;
 }) {
@@ -942,7 +942,7 @@ function ResumePdfDocument({
 }
 
 export async function generatePdf(
-  resume: ResumeData,
+  resume: PublicResumeData,
   config: TemplateConfig,
   templateId?: string
 ): Promise<Buffer> {
@@ -957,16 +957,16 @@ export async function generatePdf(
       registeredFonts.add(font.name);
     }
   }
-  const pdfResume = photo && resume.personalInfo ? {
+  const pdfResume = resume.personalInfo ? {
     ...resume,
-    personalInfo: { ...resume.personalInfo, photoUrl: `data:image/png;base64,${photo.toString("base64")}` },
+    personalInfo: { ...resume.personalInfo, photoUrl: photo ? `data:image/png;base64,${photo.toString("base64")}` : "" },
   } : resume;
   return renderToBuffer(
     <ResumePdfDocument resume={pdfResume} config={config} variant={variant} />
   );
 }
 
-export function pdfFilename(resume: ResumeData): string {
+export function pdfFilename(resume: PublicResumeData): string {
   const safe = (resume.personalInfo?.name || resume.title || "Resume")
     .replace(/[^a-zA-Z0-9_\- ]/g, "")
     .trim()

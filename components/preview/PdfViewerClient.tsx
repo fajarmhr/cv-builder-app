@@ -13,7 +13,7 @@ export function PdfViewerClient({ token }: { token: string }) {
   const renderIdRef = useRef(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
-  const downloadUrl = `/api/public/resume/${token}/pdf?download=1`;
+  const pdfUrl = `/api/public/resume/${encodeURIComponent(token)}/pdf`;
 
   useEffect(() => {
     let cancelled = false;
@@ -54,7 +54,7 @@ export function PdfViewerClient({ token }: { token: string }) {
         const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
-        const res = await fetch(`/api/public/resume/${token}/pdf`);
+        const res = await fetch(pdfUrl);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.arrayBuffer();
         if (cancelled) return;
@@ -88,7 +88,7 @@ export function PdfViewerClient({ token }: { token: string }) {
       docRef.current?.destroy().catch(() => {});
       docRef.current = null;
     };
-  }, [token]);
+  }, [pdfUrl]);
 
   return (
     <div
@@ -97,7 +97,7 @@ export function PdfViewerClient({ token }: { token: string }) {
     >
       {status === "ready" && (
         <a
-          href={downloadUrl}
+          href={`${pdfUrl}?download=1`}
           className="fixed right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-[rgba(27,34,48,0.12)] bg-[#edeff2]/90 px-3 py-1.5 text-[12px] font-medium text-[#1b2230] shadow-sm backdrop-blur transition hover:bg-white"
         >
           <Download className="h-3.5 w-3.5" />

@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { clearSession } from "@/lib/auth";
 
 export async function POST() {
   try {
-    const session = await getSession();
-    session.destroy();
-
-    return NextResponse.json({ success: true });
+    await clearSession();
+    return NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json(
       { error: "Internal server error" },

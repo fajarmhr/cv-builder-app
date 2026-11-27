@@ -120,7 +120,7 @@ export default function RegisterPage() {
                 required
                 className="h-11 rounded-lg border-[var(--c-border)] bg-[var(--c-input)] text-[var(--c-ink)]"
               />
-              <p className="text-xs text-[var(--c-muted-2)]">At least 6 characters.</p>
+              <p className="text-xs text-[var(--c-muted-2)]">Use at least 15 characters (up to 72 UTF-8 bytes).</p>
             </div>
             <Button
               type="submit"

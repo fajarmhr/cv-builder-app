@@ -179,6 +179,8 @@ export interface ResumeData {
   updatedAt: string;
 }
 
+export type PublicResumeData = Omit<ResumeData, "id" | "uploadedFile" | "createdAt">;
+
 /** Check if a sectionOrder entry is a standalone custom section card */
 export function isCustomSectionId(id: string): boolean {
   return id.startsWith("custom:");

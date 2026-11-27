@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { parseResumeFromDb } from "@/lib/utils/api-helpers";
+import { getPublishedResume } from "@/lib/public-resume";
 import { generatePdf, pdfFilename } from "@/lib/export/pdf-generator";
 import { DEFAULT_TEMPLATE_CONFIG } from "@/components/templates/TemplateRegistry";
 
@@ -14,14 +13,9 @@ export async function GET(
   try {
     const { token } = await params;
 
-    const dbResume = await prisma.resume.findFirst({
-      where: { shareToken: token, isPublished: true },
-    });
-    if (!dbResume) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
-    }
+    const resume = await getPublishedResume(token);
+    if (!resume) return NextResponse.json({ error: "Not found" }, { status: 404, headers });
 
-    const resume = parseResumeFromDb(dbResume);
     const config = resume.templateConfig || DEFAULT_TEMPLATE_CONFIG;
     const buffer = await generatePdf(resume, config, resume.templateId);
 
@@ -31,15 +25,16 @@ export async function GET(
     return new NextResponse(new Uint8Array(buffer), {
       status: 200,
       headers: {
+        ...headers,
         "Content-Type": "application/pdf",
         "Content-Disposition": `${disposition}; filename="${pdfFilename(resume)}"`,
-        "Access-Control-Allow-Origin": "*",
         "Access-Control-Expose-Headers": "Content-Disposition, Content-Type",
-        "Cache-Control": "public, max-age=60",
       },
     });
   } catch (error) {
     console.error("Public PDF error:", error);
-    return NextResponse.json({ error: "Failed to generate PDF" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to generate PDF" }, { status: 500, headers });
   }
 }
+
+const headers = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };

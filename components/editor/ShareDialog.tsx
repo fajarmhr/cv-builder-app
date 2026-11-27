@@ -27,6 +27,7 @@ export function ShareDialog({ resumeId }: { resumeId: string }) {
     setLoading(true);
     try {
       const res = await fetch(`/api/resumes/${resumeId}/share`);
+      if (!res.ok) throw new Error("Failed to load share settings");
       setState(await res.json());
     } catch {
       toast.error("Failed to load share settings");
@@ -46,6 +47,7 @@ export function ShareDialog({ resumeId }: { resumeId: string }) {
       const res = await fetch(`/api/resumes/${resumeId}/share`, {
         method: enable ? "POST" : "DELETE",
       });
+      if (!res.ok) throw new Error("Failed to update sharing");
       setState(await res.json());
       toast.success(enable ? "Sharing enabled" : "Sharing disabled");
     } catch {

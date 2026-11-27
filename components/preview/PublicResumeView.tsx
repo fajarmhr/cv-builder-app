@@ -1,12 +1,12 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { createElement, Suspense, useState } from "react";
 import { Loader2, ZoomIn, ZoomOut, Download, FileText } from "lucide-react";
 import {
   getTemplateComponent,
   DEFAULT_TEMPLATE_CONFIG,
 } from "@/components/templates/TemplateRegistry";
-import type { ResumeData } from "@/types/resume";
+import type { PublicResumeData } from "@/types/resume";
 
 const ZOOM_LEVELS = [50, 60, 70, 80, 90, 100];
 const A4_W = 794;
@@ -20,14 +20,13 @@ export function PublicResumeView({
   name,
   role,
 }: {
-  resume: ResumeData;
+  resume: PublicResumeData;
   base: string;
   name: string;
   role: string;
 }) {
   const [zoom, setZoom] = useState(80);
 
-  const TemplateComponent = getTemplateComponent(resume.templateId);
   const config = resume.templateConfig || DEFAULT_TEMPLATE_CONFIG;
 
   const scaledW = A4_W * (zoom / 100);
@@ -118,7 +117,7 @@ export function PublicResumeView({
                 </div>
               }
             >
-              <TemplateComponent resume={resume} config={config} />
+              {createElement(getTemplateComponent(resume.templateId), { resume, config })}
             </Suspense>
           </div>
         </div>

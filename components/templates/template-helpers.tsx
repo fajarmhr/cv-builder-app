@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type {
-  ResumeData,
+  PublicResumeData,
   TemplateConfig,
   SectionId,
   CustomSection,
@@ -71,7 +71,7 @@ export function formatDate(d: string): string {
   return `${months[parseInt(m, 10) - 1] || m} ${y}`;
 }
 
-export function getVisibleSections(resume: ResumeData) {
+export function getVisibleSections(resume: PublicResumeData) {
   const hidden = new Set<string>(resume.hiddenSections || []);
   const order = resume.sectionOrder || [];
   return order.filter((s) => !hidden.has(s));
@@ -81,14 +81,14 @@ export function getVisibleSections(resume: ResumeData) {
  * If a sectionOrder entry is a "custom:<id>" standalone card,
  * find the corresponding CustomSection entry.
  */
-export function findCustomSection(resume: ResumeData, sectionOrderEntry: string): CustomSection | null {
+export function findCustomSection(resume: PublicResumeData, sectionOrderEntry: string): CustomSection | null {
   if (!isCustomSectionId(sectionOrderEntry)) return null;
   const entryId = getCustomSectionEntryId(sectionOrderEntry);
   return resume.customSections.find((cs) => cs.id === entryId) || null;
 }
 
 /** Feed copied items through the same section renderer as the source. */
-export function resumeWithClonedSection(resume: ResumeData, section: CustomSection): ResumeData {
+export function resumeWithClonedSection<T extends PublicResumeData>(resume: T, section: CustomSection): T {
   if (!section.basedOn) return resume;
   return {
     ...resume,
@@ -100,7 +100,7 @@ export function resumeWithClonedSection(resume: ResumeData, section: CustomSecti
 
 export { isCustomSectionId };
 
-export function hasContent(resume: ResumeData, section: string): boolean {
+export function hasContent(resume: PublicResumeData, section: string): boolean {
   switch (section) {
     case "personalInfo": return !!resume.personalInfo;
     case "summary": return !!resume.summary;

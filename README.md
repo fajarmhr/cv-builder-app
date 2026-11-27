@@ -70,7 +70,7 @@ Example public JSON shape:
 }
 ```
 
-Public endpoints are read-only, require `isPublished = true`, and expose CORS headers for portfolio apps.
+Public endpoints are read-only, require `isPublished = true`, and expose CORS headers for portfolio apps. The JSON, preview, and exports include only visible sections. Public downloads and JSON responses are sent with `Cache-Control: no-store`.
 
 ## Project Structure
 
@@ -108,7 +108,7 @@ types/
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 20.19+, 22.12+, or 24+
 - npm
 - PostgreSQL database, such as Supabase Postgres
 - Supabase Storage bucket for photo uploads
@@ -130,6 +130,7 @@ DATABASE_URL="postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pool
 DIRECT_URL="postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres"
 
 SESSION_SECRET=random-32-char-string
+CRON_SECRET=random-cron-secret
 
 SUPABASE_URL="https://<project-ref>.supabase.co"
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
@@ -141,6 +142,8 @@ NEXT_PUBLIC_APP_NAME="CV Builder"
 XAI_API_KEY=your-xai-api-key
 AI_MODEL=grok-3-mini-fast
 ```
+
+Generate a random `SESSION_SECRET` of at least 32 characters before running authentication. Set `CRON_SECRET` in Vercel when using the keep-alive cron.
 
 ### Database Setup
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { apiError, parseResumeFromDb, prepareResumeForDb } from "@/lib/utils/api-helpers";
 import { getUserId } from "@/lib/auth";
+import { getStoredPhotoUrl } from "@/lib/storage";
 
 // GET /api/resumes/[id]
 export async function GET(
@@ -41,7 +42,14 @@ export async function PUT(
       return apiError("Resume not found", 404);
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return apiError("Invalid resume data", 400);
+    }
+    const photoUrl: unknown = body.personalInfo?.photoUrl;
+    if (photoUrl !== undefined && photoUrl !== "" && !getStoredPhotoUrl(photoUrl, userId)) {
+      return apiError("Use an uploaded CV photo", 400);
+    }
     const dbData = prepareResumeForDb(body);
 
     const updated = await prisma.resume.update({

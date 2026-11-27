@@ -19,7 +19,7 @@ import {
   VerticalAlign,
   UnderlineType,
 } from "docx";
-import type { ResumeData, TemplateConfig, Project, SectionId } from "@/types/resume";
+import type { PublicResumeData, TemplateConfig, Project, SectionId } from "@/types/resume";
 import { availabilityLabel, formatGpa } from "@/types/resume";
 import { isCustomSectionId, getCustomSectionEntryId } from "@/types/resume";
 import { getDocxStyles, type DocxStyleConfig } from "./docx-styles";
@@ -321,7 +321,7 @@ function wrapSection(
 
 type HeaderPart = "name" | "title" | "contact";
 
-function renderPersonalInfo(resume: ResumeData, styles: DocxStyleConfig, photo?: Buffer): (Paragraph | Table)[] {
+function renderPersonalInfo(resume: PublicResumeData, styles: DocxStyleConfig, photo?: Buffer): (Paragraph | Table)[] {
   const info = resume.personalInfo;
   if (!info) return [];
 
@@ -516,7 +516,7 @@ function range(
 }
 
 function renderWorkExperience(
-  resume: ResumeData,
+  resume: PublicResumeData,
   styles: DocxStyleConfig
 ): (Paragraph | Table)[] {
   if (!resume.workExperience.length) return [];
@@ -625,7 +625,7 @@ function renderWorkExperience(
   return out;
 }
 
-function renderEducation(resume: ResumeData, styles: DocxStyleConfig): (Paragraph | Table)[] {
+function renderEducation(resume: PublicResumeData, styles: DocxStyleConfig): (Paragraph | Table)[] {
   const out: (Paragraph | Table)[] = [];
   for (const edu of resume.education) {
     const when = range(styles, edu.startDate, edu.endDate);
@@ -676,7 +676,7 @@ function renderEducation(resume: ResumeData, styles: DocxStyleConfig): (Paragrap
   return out;
 }
 
-function renderSkills(resume: ResumeData, styles: DocxStyleConfig): Paragraph[] {
+function renderSkills(resume: PublicResumeData, styles: DocxStyleConfig): Paragraph[] {
   if (!resume.skills.length) return [];
   const paragraphs: Paragraph[] = [];
   const fmt = (s: { name: string; level?: string; levelEnabled?: boolean }) =>
@@ -715,7 +715,7 @@ function renderSkills(resume: ResumeData, styles: DocxStyleConfig): Paragraph[] 
   return paragraphs;
 }
 
-function renderCertifications(resume: ResumeData, styles: DocxStyleConfig): Paragraph[] {
+function renderCertifications(resume: PublicResumeData, styles: DocxStyleConfig): Paragraph[] {
   if (!resume.certifications.length) return [];
   const paragraphs: Paragraph[] = [];
   for (const c of resume.certifications) {
@@ -743,7 +743,7 @@ function renderCertifications(resume: ResumeData, styles: DocxStyleConfig): Para
   return paragraphs;
 }
 
-function renderLanguages(resume: ResumeData, styles: DocxStyleConfig): Paragraph[] {
+function renderLanguages(resume: PublicResumeData, styles: DocxStyleConfig): Paragraph[] {
   if (!resume.languages.length) return [];
   return [
     new Paragraph({
@@ -832,7 +832,7 @@ function renderProjects(projects: Project[], styles: DocxStyleConfig): (Paragrap
   return out;
 }
 
-function renderAwards(resume: ResumeData, styles: DocxStyleConfig): Paragraph[] {
+function renderAwards(resume: PublicResumeData, styles: DocxStyleConfig): Paragraph[] {
   return resume.awards.map((award) => new Paragraph({
     children: [
       new TextRun({ text: award.title, bold: true, size: styles.normalSize, font: styles.boldFontFamily }),
@@ -845,7 +845,7 @@ function renderAwards(resume: ResumeData, styles: DocxStyleConfig): Paragraph[] 
   }));
 }
 
-function renderReferences(resume: ResumeData, styles: DocxStyleConfig): Paragraph[] {
+function renderReferences(resume: PublicResumeData, styles: DocxStyleConfig): Paragraph[] {
   return resume.references.map((reference) => new Paragraph({
     children: [
       new TextRun({ text: reference.name, bold: true, size: styles.normalSize, font: styles.boldFontFamily }),
@@ -859,7 +859,7 @@ function renderReferences(resume: ResumeData, styles: DocxStyleConfig): Paragrap
 }
 
 function renderCustomSections(
-  resume: ResumeData,
+  resume: PublicResumeData,
   styles: DocxStyleConfig
 ): (Paragraph | Table)[] {
   // Only render plain custom sections (exclude cloned sections which have basedOn set)
@@ -877,7 +877,7 @@ function renderCustomSections(
 
 const SECTION_RENDERERS: Record<
   string,
-  (resume: ResumeData, styles: DocxStyleConfig) => (Paragraph | Table)[]
+  (resume: PublicResumeData, styles: DocxStyleConfig) => (Paragraph | Table)[]
 > = {
   personalInfo: renderPersonalInfo,
   summary: (r, s) => renderSummary(r.summary, s),
@@ -893,7 +893,7 @@ const SECTION_RENDERERS: Record<
 };
 
 export async function generateDocx(
-  resume: ResumeData,
+  resume: PublicResumeData,
   templateId: string,
   config: TemplateConfig
 ): Promise<Buffer> {
@@ -1008,7 +1008,7 @@ export async function generateDocx(
   return Buffer.from(buffer);
 }
 
-export function docxFilename(resume: ResumeData): string {
+export function docxFilename(resume: PublicResumeData): string {
   const safe = (resume.personalInfo?.name || resume.title || "Resume")
     .replace(/[^a-zA-Z0-9_\- ]/g, "")
     .trim()

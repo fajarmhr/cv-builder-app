@@ -1,19 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { getUserId } from "@/lib/auth";
+import { PayloadTooLargeError, readJsonWithLimit } from "@/lib/utils/request-body";
 
 const XAI_API_URL = "https://api.x.ai/v1/chat/completions";
 const XAI_API_KEY = process.env.XAI_API_KEY || "";
 const AI_MODEL = process.env.AI_MODEL || "grok-3-mini-fast";
 
-interface EnhanceRequest {
-  type: "summary" | "bullets";
-  text: string;
-  context?: {
-    jobTitle?: string;
-    company?: string;
-    industry?: string;
-  };
-}
+const MAX_BODY_BYTES = 64 * 1024;
+const MAX_TEXT_LENGTH = 12_000;
+const contextField = z.string().trim().max(200).optional();
+const enhanceRequest = z.object({
+  type: z.enum(["summary", "bullets"]),
+  text: z.string().trim().min(1).max(MAX_TEXT_LENGTH),
+  context: z.object({ jobTitle: contextField, company: contextField, industry: contextField }).optional(),
+});
 
 const SUMMARY_SYSTEM_PROMPT = `You are an expert CV/resume writer. Your task is to enhance a professional summary to be more impactful, concise, and ATS-friendly.
 
@@ -52,15 +53,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body: EnhanceRequest = await request.json();
-    const { type, text, context } = body;
+    let body: unknown;
+    try {
+      body = await readJsonWithLimit(request, MAX_BODY_BYTES);
+    } catch (error) {
+      return error instanceof PayloadTooLargeError
+        ? NextResponse.json({ error: "Request too large" }, { status: 413 })
+        : NextResponse.json({ error: "Invalid request" }, { status: 400 });
+    }
 
-    if (!text || !text.trim()) {
+    const parsed = enhanceRequest.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "No text provided to enhance" },
+        { error: "Provide a summary or bullets with 1–12,000 characters and valid context" },
         { status: 400 }
       );
     }
+    const { type, text, context } = parsed.data;
 
     let systemPrompt: string;
     let userPrompt: string;
@@ -74,7 +83,7 @@ export async function POST(request: NextRequest) {
         if (context.industry) userPrompt += ` in the ${context.industry} industry`;
         userPrompt += ".";
       }
-    } else if (type === "bullets") {
+    } else {
       systemPrompt = BULLETS_SYSTEM_PROMPT;
       userPrompt = `Enhance these work experience bullet points:\n\n${text}`;
       if (context?.jobTitle) {
@@ -82,15 +91,12 @@ export async function POST(request: NextRequest) {
         if (context.company) userPrompt += ` at ${context.company}`;
         userPrompt += ".";
       }
-    } else {
-      return NextResponse.json(
-        { error: "Invalid type. Use 'summary' or 'bullets'" },
-        { status: 400 }
-      );
     }
 
     const response = await fetch(XAI_API_URL, {
       method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${XAI_API_KEY}`,
@@ -107,8 +113,8 @@ export async function POST(request: NextRequest) {
     });
 
     if (!response.ok) {
-      const errorBody = await response.text();
-      console.error("AI API error:", response.status, errorBody);
+      await response.body?.cancel();
+      console.error("AI API error:", response.status);
       return NextResponse.json(
         { error: `AI API error: ${response.status}` },
         { status: 502 }
@@ -116,16 +122,16 @@ export async function POST(request: NextRequest) {
     }
 
     const data = await response.json();
-    const enhanced = data.choices?.[0]?.message?.content?.trim();
+    const content = data.choices?.[0]?.message?.content;
 
-    if (!enhanced) {
+    if (typeof content !== "string" || !content.trim()) {
       return NextResponse.json(
         { error: "No response from AI" },
         { status: 502 }
       );
     }
 
-    return NextResponse.json({ enhanced });
+    return NextResponse.json({ enhanced: content.trim() });
   } catch (error) {
     console.error("AI enhance error:", error);
     return NextResponse.json(

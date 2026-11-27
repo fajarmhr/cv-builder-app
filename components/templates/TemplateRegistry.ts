@@ -1,8 +1,8 @@
 import { lazy, type ComponentType } from "react";
-import type { ResumeData, TemplateConfig } from "@/types/resume";
+import type { PublicResumeData, TemplateConfig } from "@/types/resume";
 
 export interface TemplateProps {
-  resume: ResumeData;
+  resume: PublicResumeData;
   config: TemplateConfig;
 }
 
@@ -87,7 +87,7 @@ const TEMPLATE_META: TemplateMeta[] = [
 export function getTemplateComponent(
   templateId: string
 ): ComponentType<TemplateProps> {
-  return TEMPLATE_MAP[templateId] || FALLBACK_LOADER;
+  return Object.hasOwn(TEMPLATE_MAP, templateId) ? TEMPLATE_MAP[templateId] : FALLBACK_LOADER;
 }
 
 export function getAllTemplates(): TemplateMeta[] {
@@ -96,7 +96,7 @@ export function getAllTemplates(): TemplateMeta[] {
 
 /** Map any (incl. legacy) templateId to one of the 3 supported ones. */
 export function normalizeTemplateId(templateId: string | undefined | null): string {
-  return templateId && TEMPLATE_MAP[templateId] ? templateId : "ats-001";
+  return templateId && Object.hasOwn(TEMPLATE_MAP, templateId) ? templateId : "ats-001";
 }
 
 // Résumé output palette — aligned with the app's Fog & Slate theme.
