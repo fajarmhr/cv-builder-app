@@ -1,4 +1,4 @@
-import { DEFAULT_TEMPLATE_CONFIG } from "@/components/templates/TemplateRegistry";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 import { prisma } from "@/lib/prisma";
 import { parseResumeFromDb } from "@/lib/utils/api-helpers";
 import { DEFAULT_SECTION_ORDER, isCustomSectionId } from "@/types/resume";
@@ -17,14 +17,15 @@ export function projectPublicResume(resume: ResumeData): PublicResumeData {
     .filter((id) => typeof id === "string" && (sectionIds.has(id) || isCustomSectionId(id)));
   const visible = new Set(sectionOrder.filter((id) => !hidden.has(id)));
   const config = resume.templateConfig;
+  const defaults = getDefaultTemplateConfig(resume.templateId);
 
   return {
     title: resume.title,
     templateId: resume.templateId,
     templateConfig: config && {
       ...config,
-      primaryColor: safeColor(config.primaryColor, DEFAULT_TEMPLATE_CONFIG.primaryColor),
-      accentColor: safeColor(config.accentColor, DEFAULT_TEMPLATE_CONFIG.accentColor),
+      primaryColor: safeColor(config.primaryColor, defaults.primaryColor),
+      accentColor: safeColor(config.accentColor, defaults.accentColor),
       sectionTitles: config.sectionTitles && Object.fromEntries(
         Object.entries(config.sectionTitles).filter(([id]) => visible.has(id)),
       ),

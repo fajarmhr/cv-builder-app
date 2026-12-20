@@ -1,21 +1,11 @@
-import type { ResumeData, TemplateConfig } from "@/types/resume";
-
-/** Résumé output palette aligned with the app theme (navy ink / clay accent). */
-export const SAMPLE_CONFIG: TemplateConfig = {
-  primaryColor: "#1b2230",
-  accentColor: "#a3585c",
-  fontFamily: "source-sans-3",
-  headerFontFamily: "merriweather",
-  fontSize: "medium",
-  lineSpacing: "normal",
-};
+import { DEFAULT_SECTION_ORDER, type ResumeData } from "@/types/resume";
 
 /** Fictional résumé used to show how templates look with a full set of sections. */
 export const SAMPLE_RESUME: ResumeData = {
   id: "preview",
   title: "Preview",
   templateId: "ats-001",
-  templateConfig: SAMPLE_CONFIG,
+  templateConfig: null,
   uploadedFile: null,
   personalInfo: {
     name: "Maya Santoso",
@@ -102,15 +92,7 @@ export const SAMPLE_RESUME: ResumeData = {
   awards: [],
   references: [],
   customSections: [],
-  sectionOrder: [
-    "personalInfo",
-    "summary",
-    "workExperience",
-    "education",
-    "skills",
-    "projects",
-    "languages",
-  ],
+  sectionOrder: DEFAULT_SECTION_ORDER,
   hiddenSections: [],
   createdAt: "2024-03-12T00:00:00.000Z",
   updatedAt: "2024-03-12T00:00:00.000Z",

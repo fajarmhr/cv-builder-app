@@ -1,0 +1,120 @@
+.header,
+.section,
+.copy {
+  font-size: calc(var(--resume-body-size) * var(--cv-scale));
+  line-height: var(--line-spacing);
+}
+
+.header {
+  padding-bottom: 5pt;
+}
+
+.header.classic {
+  padding-bottom: 0;
+  margin-bottom: 4pt;
+  text-align: center;
+}
+
+.header.accent { border-bottom: 2.5pt solid var(--accent-color); }
+.header.timeline { border-bottom: 0.75pt solid #d5d9df; }
+.header.executive { border-bottom: 3pt double var(--primary-color); }
+.header.editorial { border-bottom: 1.5pt solid var(--primary-color); }
+
+.headerRule {
+  border-bottom: 3.5pt solid var(--primary-color);
+  margin-block: 5pt 4pt;
+}
+
+.photo {
+  display: block;
+  margin-bottom: 5pt;
+}
+
+.classic .photo { margin-inline: auto; }
+
+.name {
+  color: var(--primary-color);
+  font-family: var(--header-font-family);
+  font-size: calc(var(--resume-name-size) * var(--cv-scale));
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.contact,
+.meta,
+.date {
+  color: #444;
+  font-size: calc(var(--resume-secondary-size) * var(--cv-scale));
+}
+
+.contact { margin-top: 2pt; }
+.classic .contact { color: #000; }
+.contact a { color: var(--resume-link-color); text-decoration: underline; }
+.headline { margin-top: 1.5pt; font-weight: 700; }
+
+.section { margin-top: var(--resume-heading-before); }
+
+.sectionTitle {
+  color: var(--primary-color);
+  font-family: var(--header-font-family);
+  font-size: calc(var(--resume-heading-size) * var(--cv-scale));
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: var(--resume-heading-after);
+  text-transform: uppercase;
+}
+
+.classic .sectionTitle { border-bottom: 2pt solid #000; }
+.accent .sectionTitle {
+  background: var(--resume-heading-band);
+  border-left: 2.5pt solid var(--accent-color);
+  padding: 2.5pt 5pt;
+}
+.bold .sectionTitle > span {
+  display: inline-block;
+  border-bottom: 2pt solid var(--accent-color);
+  padding-bottom: 1pt;
+}
+.timeline .sectionTitle {
+  border-left: 2pt solid var(--accent-color);
+  padding-left: 5pt;
+}
+.executive .sectionTitle {
+  border-bottom: 0.75pt solid #d5d9df;
+  padding-bottom: 2pt;
+}
+.editorial .sectionTitle {
+  text-transform: none;
+  border-top: 0.75pt solid var(--accent-color);
+  padding-top: 3pt;
+}
+
+.copy { white-space: pre-wrap; }
+.entry + .entry { margin-top: var(--resume-entry-gap); }
+.shortEntry + .shortEntry,
+.position + .position { margin-top: 3pt; }
+
+.datedLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8pt;
+}
+
+.date {
+  flex: none;
+  max-width: 38%;
+  margin-right: var(--resume-date-inset);
+  text-align: right;
+}
+
+.skillRowAligned {
+  display: grid;
+  grid-template-columns: calc(var(--resume-skill-indent) - 6pt) minmax(0, 1fr);
+  column-gap: 6pt;
+}
+
+.skillRow + .skillRow,
+.skillRowAligned + .skillRowAligned,
+.skillRow + .skillRowAligned,
+.skillRowAligned + .skillRow { margin-top: 2.5pt; }

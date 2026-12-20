@@ -1,14 +1,14 @@
 "use client";
 
 import { createElement, Suspense } from "react";
-import { DEFAULT_TEMPLATE_CONFIG, getTemplateComponent } from "@/components/templates/TemplateRegistry";
+import { getTemplateComponent } from "@/components/templates/TemplateRegistry";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 import { SAMPLE_RESUME } from "@/lib/sample-resume";
-import type { ResumeData, TemplateConfig } from "@/types/resume";
+import type { ResumeData } from "@/types/resume";
 
-export function TemplateThumbnail({ templateId, resume, config }: {
+export function TemplateThumbnail({ templateId, resume }: {
   templateId: string;
   resume?: ResumeData | null;
-  config?: TemplateConfig;
 }) {
   const source = resume?.personalInfo?.name?.trim() ? resume : SAMPLE_RESUME;
 
@@ -18,7 +18,7 @@ export function TemplateThumbnail({ templateId, resume, config }: {
         <Suspense fallback={<div className="h-full bg-[#f3f5f8] motion-safe:animate-pulse" />}>
           {createElement(getTemplateComponent(templateId), {
             resume: { ...source, templateId },
-            config: config || source.templateConfig || DEFAULT_TEMPLATE_CONFIG,
+            config: resume?.templateConfig || getDefaultTemplateConfig(templateId),
           })}
         </Suspense>
       </div>

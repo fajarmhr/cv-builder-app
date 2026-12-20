@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPublishedResume } from "@/lib/public-resume";
 import { docxFilename, generateDocx } from "@/lib/export/docx-generator";
-import { DEFAULT_TEMPLATE_CONFIG } from "@/components/templates/TemplateRegistry";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 
 // GET /api/public/resume/[token]/docx
 // Downloads the latest DOCX for a published resume.
@@ -15,7 +15,7 @@ export async function GET(
     const resume = await getPublishedResume(token);
     if (!resume) return NextResponse.json({ error: "Not found" }, { status: 404, headers });
 
-    const config = resume.templateConfig || DEFAULT_TEMPLATE_CONFIG;
+    const config = resume.templateConfig || getDefaultTemplateConfig(resume.templateId);
     const buffer = await generateDocx(resume, resume.templateId, config);
 
     return new NextResponse(new Uint8Array(buffer), {

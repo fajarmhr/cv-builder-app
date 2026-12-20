@@ -14,7 +14,7 @@ import type {
   Reference,
   CustomSection,
 } from "@/types/resume";
-import { DEFAULT_SECTION_ORDER } from "@/types/resume";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 
 const MAX_HISTORY = 50;
 
@@ -549,14 +549,7 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
     if (!resume) return;
 
     const newHistory = pushHistory(history, resume);
-    const currentConfig = resume.templateConfig || {
-      primaryColor: "#1b2230",
-      accentColor: "#a3585c",
-      fontFamily: "source-sans-3",
-      headerFontFamily: "merriweather",
-      fontSize: "medium",
-      lineSpacing: "normal",
-    };
+    const currentConfig = resume.templateConfig || getDefaultTemplateConfig(resume.templateId);
 
     set({
       resume: {

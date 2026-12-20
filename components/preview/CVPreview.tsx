@@ -2,7 +2,8 @@
 
 import { createElement, Suspense, useEffect, useRef, useState } from "react";
 import { useResumeStore } from "@/lib/store/resume-store";
-import { getTemplateComponent, DEFAULT_TEMPLATE_CONFIG } from "@/components/templates/TemplateRegistry";
+import { getTemplateComponent } from "@/components/templates/TemplateRegistry";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 import { Button } from "@/components/ui/button";
 import { ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 import styles from "@/components/editor/editor-workspace.module.css";
@@ -59,7 +60,7 @@ export function CVPreview() {
             <Suspense fallback={<div className={`animate-pulse ${styles.paperLoading}`} role="status"><span className="sr-only">Loading preview</span></div>}>
               {resume && createElement(getTemplateComponent(resume.templateId), {
                 resume,
-                config: resume.templateConfig || DEFAULT_TEMPLATE_CONFIG,
+                config: resume.templateConfig || getDefaultTemplateConfig(resume.templateId),
               })}
             </Suspense>
           </div>

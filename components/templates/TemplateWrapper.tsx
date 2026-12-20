@@ -1,31 +1,23 @@
 "use client";
 
+import type { CSSProperties, ReactNode } from "react";
 import type { TemplateConfig } from "@/types/resume";
+import { getResumeLayout, RESUME_LINK_COLOR, type AtsVariant } from "@/lib/resume-layout";
 import { getTemplateFont } from "@/lib/template-fonts";
 import { FONT_SCALE_MAP, LINE_SPACING_MAP } from "./template-helpers";
 
 interface TemplateWrapperProps {
   config: TemplateConfig;
-  children: React.ReactNode;
-  padding?: string;
+  children: ReactNode;
+  variant: AtsVariant;
 }
 
-const FONT_SIZE_MAP: Record<string, string> = {
-  small: "10pt",
-  medium: "11pt",
-  large: "12pt",
-};
-
-export function TemplateWrapper({
-  config,
-  children,
-  padding = "2.54cm",
-}: TemplateWrapperProps) {
+export function TemplateWrapper({ config, children, variant }: TemplateWrapperProps) {
+  const layout = getResumeLayout(variant);
   const fontFamily = getTemplateFont(config.fontFamily).cssFamily;
   const headerFontFamily = getTemplateFont(
     config.headerFontFamily || config.fontFamily
   ).cssFamily;
-  const fontSize = FONT_SIZE_MAP[config.fontSize] || FONT_SIZE_MAP["medium"];
   const lineSpacing = LINE_SPACING_MAP[config.lineSpacing] || LINE_SPACING_MAP["normal"];
   const scale = FONT_SCALE_MAP[config.fontSize] ?? 1;
 
@@ -35,27 +27,28 @@ export function TemplateWrapper({
       style={
         {
           fontFamily,
-          fontSize,
           lineHeight: lineSpacing,
-          padding,
-          "--primary-color": config.primaryColor || "#1b2230",
+          padding: `${layout.verticalMargin}pt ${layout.horizontalMargin}pt`,
+          overflowWrap: "anywhere",
+          "--primary-color": variant === "classic" ? "#000000" : config.primaryColor || "#1b2230",
           "--accent-color": config.accentColor || "#a3585c",
           "--header-font-family": headerFontFamily,
-          "--font-size": fontSize,
+          "--resume-link-color": RESUME_LINK_COLOR,
+          "--resume-body-size": `${layout.bodySize}pt`,
+          "--resume-name-size": `${layout.nameSize}pt`,
+          "--resume-heading-size": `${layout.headingSize}pt`,
+          "--resume-secondary-size": `${layout.secondarySize}pt`,
+          "--resume-heading-before": `${layout.headingBefore}pt`,
+          "--resume-heading-after": `${layout.headingAfter}pt`,
+          "--resume-entry-gap": `${layout.entryGap}pt`,
+          "--resume-date-inset": `${layout.dateInset}pt`,
+          "--resume-skill-indent": `${layout.skillIndent}pt`,
+          "--resume-bullet-indent": `${layout.bulletIndent}pt`,
           "--line-spacing": lineSpacing,
           "--cv-scale": scale,
-        } as React.CSSProperties
+        } as CSSProperties
       }
     >
-      <style>
-        {`
-          .cv-template-root h1,
-          .cv-template-root h2,
-          .cv-template-root h3 {
-            font-family: var(--header-font-family);
-          }
-        `}
-      </style>
       {children}
     </div>
   );

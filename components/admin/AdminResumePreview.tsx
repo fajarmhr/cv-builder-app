@@ -2,10 +2,8 @@
 
 import { createElement, Suspense, useEffect, useRef, useState } from "react";
 import { ZoomIn, ZoomOut } from "lucide-react";
-import {
-  getTemplateComponent,
-  DEFAULT_TEMPLATE_CONFIG,
-} from "@/components/templates/TemplateRegistry";
+import { getTemplateComponent } from "@/components/templates/TemplateRegistry";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 import type { ResumeData } from "@/types/resume";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminBackLink } from "./AdminControls";
@@ -35,7 +33,7 @@ export function AdminResumePreview({
   const [paperHeight, setPaperHeight] = useState(A4_H);
   const zoom = manualZoom ?? fitZoom;
 
-  const config = resume.templateConfig || DEFAULT_TEMPLATE_CONFIG;
+  const config = resume.templateConfig || getDefaultTemplateConfig(resume.templateId);
 
   useEffect(() => {
     const stage = stageRef.current;

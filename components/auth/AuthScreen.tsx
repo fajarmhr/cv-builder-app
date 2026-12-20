@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TemplateThumbnail } from "@/components/editor/TemplateThumbnail";
-import { SAMPLE_CONFIG, SAMPLE_RESUME } from "@/lib/sample-resume";
 import styles from "./auth-screen.module.css";
 
 export function AuthScreen({
@@ -38,7 +37,7 @@ export function AuthScreen({
 
         <aside className={styles.showcase} aria-label="Résumé template preview">
           <div className={styles.paper} aria-hidden="true">
-            <TemplateThumbnail templateId="ats-002" resume={SAMPLE_RESUME} config={SAMPLE_CONFIG} />
+            <TemplateThumbnail templateId="ats-002" />
           </div>
           <div className={styles.caption}>
             <span>Accent</span>

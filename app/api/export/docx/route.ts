@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { parseResumeFromDb } from "@/lib/utils/api-helpers";
 import { docxFilename, generateDocx } from "@/lib/export/docx-generator";
-import { DEFAULT_TEMPLATE_CONFIG } from "@/components/templates/TemplateRegistry";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 import { getUserId } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     }
 
     const resume = parseResumeFromDb(dbResume);
-    const config = resume.templateConfig || DEFAULT_TEMPLATE_CONFIG;
+    const config = resume.templateConfig || getDefaultTemplateConfig(resume.templateId);
 
     const buffer = await generateDocx(resume, resume.templateId, config);
 

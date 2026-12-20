@@ -7,7 +7,7 @@ import { ResumeGrid, type ResumeListItem } from "@/components/dashboard/ResumeGr
 import { WorkspaceGuestContext } from "@/components/dashboard/WorkspaceSession";
 import { TemplateThumbnail } from "@/components/editor/TemplateThumbnail";
 import { getAllTemplates } from "@/components/templates/TemplateRegistry";
-import { SAMPLE_RESUME, SAMPLE_CONFIG } from "@/lib/sample-resume";
+import { SAMPLE_RESUME } from "@/lib/sample-resume";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Upload, ArrowRight } from "lucide-react";
@@ -332,7 +332,6 @@ export default function DashboardPage() {
                     <TemplateThumbnail
                       templateId={t.id}
                       resume={SAMPLE_RESUME}
-                      config={SAMPLE_CONFIG}
                     />
                   </div>
                   <div className="flex items-center justify-between px-1 pb-1">

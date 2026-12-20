@@ -1,10 +1,7 @@
 "use client";
 
 import { useResumeStore } from "@/lib/store/resume-store";
-import {
-  getAllTemplates,
-  DEFAULT_TEMPLATE_CONFIG,
-} from "@/components/templates/TemplateRegistry";
+import { getAllTemplates } from "@/components/templates/TemplateRegistry";
 import {
   Dialog,
   DialogContent,
@@ -29,7 +26,6 @@ export function TemplateSelector() {
   const [activeCategory, setActiveCategory] = useState("all");
   const templates = getAllTemplates();
   const currentId = resume?.templateId || "ats-001";
-  const config = resume?.templateConfig || DEFAULT_TEMPLATE_CONFIG;
 
   const filteredTemplates =
     activeCategory === "all"
@@ -106,7 +102,6 @@ export function TemplateSelector() {
                       <TemplateThumbnail
                         templateId={t.id}
                         resume={resume}
-                        config={config}
                       />
                     )}
                   </div>

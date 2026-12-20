@@ -2,7 +2,8 @@
 
 import { createElement } from "react";
 import { Download, FileText } from "lucide-react";
-import { DEFAULT_TEMPLATE_CONFIG, getTemplateComponent } from "@/components/templates/TemplateRegistry";
+import { getTemplateComponent } from "@/components/templates/TemplateRegistry";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 import { Button } from "@/components/ui/button";
 import type { PublicResumeData } from "@/types/resume";
 import { DocumentPreview } from "./DocumentPreview";
@@ -30,7 +31,7 @@ export function PublicResumeView({ resume, base, name, role }: {
     >
       {createElement(getTemplateComponent(resume.templateId), {
         resume,
-        config: resume.templateConfig || DEFAULT_TEMPLATE_CONFIG,
+        config: resume.templateConfig || getDefaultTemplateConfig(resume.templateId),
       })}
     </DocumentPreview>
   );

@@ -7,7 +7,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { DocumentPreview } from "@/components/preview/DocumentPreview";
 import { getAllTemplates, getTemplateComponent, normalizeTemplateId } from "@/components/templates/TemplateRegistry";
 import { Button } from "@/components/ui/button";
-import { SAMPLE_CONFIG, SAMPLE_RESUME } from "@/lib/sample-resume";
+import { SAMPLE_RESUME } from "@/lib/sample-resume";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 
 export default function TemplatePreviewPage() {
   const { id: rawId } = useParams<{ id: string }>();
@@ -21,7 +22,10 @@ export default function TemplatePreviewPage() {
       navigation={<Link className="app-text-link" href="/dashboard"><ArrowLeft size={15} aria-hidden="true" /> All templates</Link>}
       actions={<Button asChild className="app-primary"><Link href="/login">Use this template <ArrowRight aria-hidden="true" /></Link></Button>}
     >
-      {createElement(getTemplateComponent(id), { resume: { ...SAMPLE_RESUME, templateId: id }, config: SAMPLE_CONFIG })}
+      {createElement(getTemplateComponent(id), {
+        resume: { ...SAMPLE_RESUME, templateId: id },
+        config: getDefaultTemplateConfig(id),
+      })}
     </DocumentPreview>
   );
 }

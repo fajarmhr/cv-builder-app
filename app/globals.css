@@ -473,26 +473,6 @@
   color: #1b2230;
 }
 
-/* CV Template — scale all text sizes proportionally via --cv-scale */
-.cv-template-root .text-3xl { font-size: calc(1.875rem * var(--cv-scale, 1)) !important; }
-.cv-template-root .text-2xl { font-size: calc(1.5rem * var(--cv-scale, 1)) !important; }
-.cv-template-root .text-xl { font-size: calc(1.25rem * var(--cv-scale, 1)) !important; }
-.cv-template-root .text-lg { font-size: calc(1.125rem * var(--cv-scale, 1)) !important; }
-.cv-template-root .text-base { font-size: calc(1rem * var(--cv-scale, 1)) !important; }
-.cv-template-root .text-sm { font-size: calc(0.875rem * var(--cv-scale, 1)) !important; }
-.cv-template-root .text-xs { font-size: calc(0.75rem * var(--cv-scale, 1)) !important; }
-.cv-template-root .text-\[10px\] { font-size: calc(10px * var(--cv-scale, 1)) !important; }
-.cv-template-root .text-\[9px\] { font-size: calc(9px * var(--cv-scale, 1)) !important; }
-
-/* Body text follows --line-spacing (which <SectionFrame> re-declares per
-   section). Tailwind's text-* utilities ship a fixed line-height that would
-   otherwise beat the inherited value, so only the summary — which opts in via
-   leading-[var(--line-spacing)] — responded to the spacing control.
-   Headings keep their own tighter leading. */
-.cv-template-root .text-xs:not([class*="leading-"]),
-.cv-template-root .text-\[10px\]:not([class*="leading-"]),
-.cv-template-root .text-\[9px\]:not([class*="leading-"]) { line-height: var(--line-spacing, 1.4); }
-
 /* ── Motion (CSS-only, hardware-accelerated) ───────────── */
 @keyframes reveal-up {
   from { opacity: 0; transform: translateY(14px); }

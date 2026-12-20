@@ -4,9 +4,10 @@ import type {
   TemplateConfig,
   SectionId,
   CustomSection,
+  Education,
   Skill,
 } from "@/types/resume";
-import { isCustomSectionId, getCustomSectionEntryId, normalizeWorkExperience, formatGpa } from "@/types/resume";
+import { isCustomSectionId, getCustomSectionEntryId, normalizeWorkExperience } from "@/types/resume";
 import type { ReactNode, CSSProperties } from "react";
 
 // Per-section font-size scale (shared with the global font-size control).
@@ -23,7 +24,7 @@ export const LINE_SPACING_MAP: Record<string, string> = {
 };
 
 // Wraps a rendered section so per-section font-size / line-spacing overrides
-// apply. Font-size cascades through the --cv-scale CSS var (see globals.css);
+// apply. Font-size cascades through the --cv-scale CSS var;
 // line-spacing through line-height. No wrapper is added when there's no override.
 export function SectionFrame({
   sectionId,
@@ -68,7 +69,18 @@ export function formatDate(d: string): string {
   if (!d) return "";
   const [y, m] = d.split("-");
   const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  return `${months[parseInt(m, 10) - 1] || m} ${y}`;
+  const month = months[parseInt(m, 10) - 1] || m;
+  return month ? `${month} ${y}` : y;
+}
+
+export function formatDateRange(start?: string, end?: string, isCurrent?: boolean): string {
+  return [start && formatDate(start), isCurrent ? "Present" : end && formatDate(end)]
+    .filter(Boolean)
+    .join(" – ");
+}
+
+export function formatDegree(education: Education, classic: boolean): string {
+  return [education.degree, education.fieldOfStudy].filter(Boolean).join(classic ? ", " : " in ");
 }
 
 export function getVisibleSections(resume: PublicResumeData) {
@@ -129,130 +141,52 @@ export function getBulletMarker(style?: TemplateConfig["bulletStyle"]): string {
   }
 }
 
-/**
- * Parse description text into bullet lines.
- * Strips leading markers (•, -, *, ▸, ▪, –) and splits by newlines.
- */
-/** Group skills by their (optional) category, preserving first-seen order. */
-export function groupSkills(skills: Skill[]): { category: string; items: Skill[] }[] {
-  const order: string[] = [];
-  const map = new Map<string, Skill[]>();
+/** Group skills by their optional category, preserving first-seen order. */
+export function getSkillRows(skills: Skill[]): { category: string; text: string }[] {
+  const groups = new Map<string, string[]>();
   for (const s of skills) {
-    const cat = (s.category || "").trim();
-    if (!map.has(cat)) {
-      map.set(cat, []);
-      order.push(cat);
-    }
-    map.get(cat)!.push(s);
+    const category = (s.category || "").trim();
+    const text = s.level && s.levelEnabled !== false ? `${s.name} (${s.level})` : s.name;
+    const group = groups.get(category);
+    if (group) group.push(text);
+    else groups.set(category, [text]);
   }
-  return order.map((c) => ({ category: c, items: map.get(c)! }));
+  return [...groups].map(([category, items]) => ({ category, text: items.join(", ") }));
 }
 
-/**
- * Renders the Skills body. If any skill has a category, renders grouped
- * (category heading + inline comma list). Otherwise keeps the flat bullet
- * list so existing resumes look unchanged.
- */
-export function SkillsBlock({
-  skills,
-  config,
-  textSize = "text-xs",
-}: {
-  skills: Skill[];
-  config: TemplateConfig;
-  textSize?: string;
-}) {
-  const groups = groupSkills(skills);
-  const grouped = groups.length > 1 || (groups.length === 1 && !!groups[0].category);
-  const fmt = (s: Skill) => `${s.name}${s.level && s.levelEnabled !== false ? ` (${s.level})` : ""}`;
-
-  if (!grouped) {
-    const marker = getBulletMarker(config.bulletStyle);
-    const items = groups[0]?.items || skills;
-    return (
-      <ul className="mt-0.5 space-y-0.5">
-        {items.map((s, i) => (
-          <li key={s.id || i} className={`${textSize} flex items-start gap-1.5`} style={{ listStyleType: "none" }}>
-            {marker && <span className="shrink-0 leading-[inherit]">{marker}</span>}
-            <span>{fmt(s)}</span>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
-  return (
-    <div className="mt-0.5 space-y-1">
-      {groups.map((g, gi) => (
-        <p key={gi} className={textSize}>
-          {g.category && <span className="font-semibold">{g.category}: </span>}
-          {g.items.map(fmt).join(", ")}
-        </p>
-      ))}
-    </div>
-  );
-}
-function parseBulletsFromDescription(description: string): string[] {
-  return description
-    .split("\n")
-    .map((l) => l.replace(/^[\u2022\u25B8\u25AA\u2013\-\*•]\s*/, "").trim())
-    .filter(Boolean);
+/** Preserve both saved bullet lists and legacy multiline descriptions. */
+export function resolveResumeBullets(bullets?: string[], description?: string) {
+  const lines = (bullets || []).filter(Boolean);
+  if (lines.length || !description?.trim()) return { lines };
+  const marker = /^\s*[•▸▪–*\-]\s*/m;
+  if (!description.includes("\n") && !marker.test(description)) return { lines, paragraph: description };
+  return { lines: description.split("\n").map((line) => line.replace(marker, "").trim()).filter(Boolean) };
 }
 
-/**
- * Renders bullets for work experience / projects.
- * Uses explicit marker characters for reliable rendering
- * (avoids CSS list-style-type which Tailwind reset can interfere with).
- *
- * Priority:
- * 1. If bullets array has content → use it directly.
- * 2. Else if description has multiple lines or bullet markers → parse into lines.
- * 3. Else if description is a single line → render as paragraph.
- * 4. Else → null.
- */
 export function BulletList({
   bullets,
   description,
   bulletStyle,
-  className = "text-xs",
-  accentColor,
 }: {
   bullets?: string[];
   description?: string;
   bulletStyle?: TemplateConfig["bulletStyle"];
-  className?: string;
-  accentColor?: string;
 }) {
-  // Resolve bullet lines: prefer bullets array, fallback to parsing description
-  let lines = bullets?.filter(Boolean) || [];
-
-  if (lines.length === 0 && description?.trim()) {
-    // Check if description looks like it has bullet lines (newlines or bullet markers)
-    const hasBulletMarkers = /^[\u2022\u25B8\u25AA\u2013\-\*•]/m.test(description);
-    const hasMultipleLines = description.includes("\n");
-
-    if (hasBulletMarkers || hasMultipleLines) {
-      lines = parseBulletsFromDescription(description);
-    } else {
-      // Single-line description — render as plain paragraph
-      return <p className={`${className} mt-0.5`}>{description}</p>;
-    }
-  }
-
+  const { lines, paragraph } = resolveResumeBullets(bullets, description);
+  if (paragraph) return <p className="mt-[1pt] whitespace-pre-line">{paragraph}</p>;
   if (lines.length === 0) return null;
-
   const marker = getBulletMarker(bulletStyle);
 
   return (
-    <ul className="mt-0.5 space-y-0.5">
-      {lines.map((b, i) => (
-        <li key={i} className={`${className} flex items-start gap-1.5`} style={{ listStyleType: "none" }}>
+    <ul className="mt-[1.5pt] space-y-[1pt]" role="list">
+      {lines.map((line, i) => (
+        <li key={i} className={marker ? "relative pl-[var(--resume-bullet-indent)]" : undefined}>
           {marker && (
-            <span className="shrink-0 leading-[inherit]" style={accentColor ? { color: accentColor } : undefined}>
+            <span className="absolute left-[calc(var(--resume-bullet-indent)-11pt)]" aria-hidden="true">
               {marker}
             </span>
           )}
-          <span>{b}</span>
+          <span>{line}</span>
         </li>
       ))}
     </ul>

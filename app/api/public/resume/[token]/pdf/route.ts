@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPublishedResume } from "@/lib/public-resume";
 import { generatePdf, pdfFilename } from "@/lib/export/pdf-generator";
-import { DEFAULT_TEMPLATE_CONFIG } from "@/components/templates/TemplateRegistry";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 
 // GET /api/public/resume/[token]/pdf
 // Always renders the latest version of the shared resume.
@@ -16,7 +16,7 @@ export async function GET(
     const resume = await getPublishedResume(token);
     if (!resume) return NextResponse.json({ error: "Not found" }, { status: 404, headers });
 
-    const config = resume.templateConfig || DEFAULT_TEMPLATE_CONFIG;
+    const config = resume.templateConfig || getDefaultTemplateConfig(resume.templateId);
     const buffer = await generatePdf(resume, config, resume.templateId);
 
     const download = req.nextUrl.searchParams.get("download") === "1";

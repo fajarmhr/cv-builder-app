@@ -105,6 +105,13 @@ export const TEMPLATE_FONT_OPTIONS: TemplateFontOption[] = [
     docxFamily: "Cormorant Garamond",
     category: "serif",
   },
+  {
+    label: "Arial",
+    value: "arial",
+    cssFamily: "Arial, Helvetica, sans-serif",
+    docxFamily: "Arial",
+    category: "sans",
+  },
 ];
 
 export function getTemplateFont(value?: string): TemplateFontOption {

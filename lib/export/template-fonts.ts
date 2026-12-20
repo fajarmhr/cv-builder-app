@@ -28,7 +28,7 @@ export async function loadExportFonts(config: TemplateConfig) {
       const font = getTemplateFont(value);
       return [font.value, font] as const;
     }));
-  const fonts = await Promise.all([...families.values()].flatMap((font) => {
+  const fonts = await Promise.all([...families.values()].filter((font) => font.value !== "arial").flatMap((font) => {
     return [400, 700].map(async (weight) => ({
       name: weight === 700 ? `${font.docxFamily} Bold` : font.docxFamily,
       data: await loadFont(font.value, weight),

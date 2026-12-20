@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Settings2 } from "lucide-react";
 import { useResumeStore } from "@/lib/store/resume-store";
 import { TEMPLATE_FONT_OPTIONS, getTemplateFont } from "@/lib/template-fonts";
+import { getDefaultTemplateConfig } from "@/lib/resume-layout";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -27,9 +28,9 @@ const COLOR_PRESETS = [
 ];
 
 const FONT_SIZE_OPTIONS = [
-  { label: "Small (10pt)", value: "small" },
-  { label: "Medium (11pt)", value: "medium" },
-  { label: "Large (12pt)", value: "large" },
+  { label: "Small", value: "small" },
+  { label: "Medium", value: "medium" },
+  { label: "Large", value: "large" },
 ];
 
 const LINE_SPACING_OPTIONS = [
@@ -62,14 +63,7 @@ export function TemplateCustomizer() {
   const { resume, updateTemplateConfig } = useResumeStore();
   const [open, setOpen] = useState(false);
 
-  const config = resume?.templateConfig || {
-    primaryColor: "#1b2230",
-    accentColor: "#a3585c",
-    fontFamily: "source-sans-3",
-    headerFontFamily: "merriweather",
-    fontSize: "medium",
-    lineSpacing: "normal",
-  };
+  const config = resume?.templateConfig || getDefaultTemplateConfig(resume?.templateId);
   function updateSectionStyle(
     id: string,
     key: "fontSize" | "lineSpacing",
